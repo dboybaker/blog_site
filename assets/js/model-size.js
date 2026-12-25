@@ -49,9 +49,16 @@
   const SIZE_OVERRIDES = {
     "ling-3.0-tiny": 7.9,
     "muse-glimmer": 30,
+    // Muse-Glimmer 1.5 variants (bf16 / Basalt): the "1.5" segment is a
+    // version tag, not a size — these are 30B models like the 30B base.
+    // Longer key than "muse-glimmer" above, so it wins for the 1.5 variants.
+    "muse-glimmer-1.5": 30,
     "qwen3.8-flash-next": 125,
     "gemma4-e2b": 5.1,
     "gemma4-e4b": 8,
+    "glm-5.3-flash": 320,
+    "hy4-flash": 157,
+    "mistral-5-nano": 95,
     // Thinking Machines Inkling-2-Mini: 26.4B total / 3.4B active (5.4B once the
     // looped middle block runs). Total, the way LFM2.5-8B-A1B is sized at 8B.
     "inkling-2-mini": 26.4,

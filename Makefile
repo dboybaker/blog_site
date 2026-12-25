@@ -5,13 +5,20 @@ PAGEFIND_BIN ?= pagefind
 .PHONY: build preview serve serve-drafts clean
 
 build:
-	@command -v $(PAGEFIND_BIN) >/dev/null 2>&1 || \
-	  { echo "pagefind not found (PAGEFIND_BIN=$(PAGEFIND_BIN))"; exit 1; }
 	hugo --gc
-	$(PAGEFIND_BIN) --site public
+	@if command -v $(PAGEFIND_BIN) >/dev/null 2>&1; then \
+	  $(PAGEFIND_BIN) --site public; \
+	else \
+	  echo "WARNING: pagefind not found (PAGEFIND_BIN=$(PAGEFIND_BIN)); skipping search index - site still builds"; \
+	fi
 
 preview: build
-	$(PAGEFIND_BIN) --site public --serve
+	@if command -v $(PAGEFIND_BIN) >/dev/null 2>&1; then \
+	  $(PAGEFIND_BIN) --site public --serve; \
+	else \
+	  echo "pagefind not found; falling back to hugo server (no search index)"; \
+	  hugo server --disableFastRender; \
+	fi
 
 serve:
 	hugo server --disableFastRender

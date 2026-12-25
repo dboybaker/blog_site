@@ -14,12 +14,14 @@
 
     <!-- Traditional tab: full benchmark pivot table -->
     <div id="benchPanel-traditional" class="bench-tab-panel" role="tabpanel" aria-labelledby="benchTabBtn-traditional">
-    <!-- Toolbar -->
     <div class="bench-toolbar">
-      <div class="bench-filters" id="benchFiltersBar">
-        <input type="text" id="benchModelFilter" class="bench-search-input" placeholder="Filter by model name...">
-        <div id="benchBenchmarkFilter" class="bench-checkbox-group">
-          <!-- Populated by JS -->
+      <div class="bench-filters">
+        <input type="text" id="benchModelFilter" class="bench-search-input" placeholder="Filter by model name..." aria-label="Filter by model name">
+        <label class="bench-complete-toggle" title="Only show models with a score in every shown benchmark column">
+          <input type="checkbox" id="benchCompleteOnly"> Complete rows only
+        </label>
+        <div id="benchBenchmarkFilter" class="bench-checkbox-group bench-single">
+          
         </div>
       </div>
       <div class="bench-actions">
@@ -30,16 +32,13 @@
 
     <!-- Main Pivot Table View -->
     <div id="benchTableView" class="bench-table-view">
-      <div class="table-wrapper">
+      <div class="bench-scroll" tabindex="0" aria-label="Benchmark results table, scrollable">
         <table class="bench-pivot-table" id="benchTable">
-          <thead id="benchTableHead">
-            <!-- Populated by JS -->
-          </thead>
-          <tbody id="benchTableBody">
-            <!-- Populated by JS -->
-          </tbody>
+          <thead id="benchTableHead"><!-- Populated by JS --></thead>
+          <tbody id="benchTableBody"><!-- Populated by JS --></tbody>
         </table>
       </div>
+      <p class="bench-table-hint">Scores are 0–100%. The small figure under a score is mean seconds per sample (lower is faster). <span class="bench-winner-demo">▲</span> marks the best score in the column. Overall is the equal-weight average of the columns you have checked. Click a model name for per-benchmark detail and subset breakdowns.</p>
       <div id="benchNoResults" class="no-results-message hidden">No matching results found.</div>
     </div>
 
@@ -47,7 +46,7 @@
     <div id="benchCompareView" class="bench-compare-view hidden">
       <h2>Model Comparison</h2>
       <div id="benchCompareModels" class="bench-compare-models"></div>
-      <div class="table-wrapper">
+      <div class="bench-scroll" tabindex="0" aria-label="Comparison table, scrollable">
         <table class="bench-compare-table" id="benchCompareTable">
           <thead id="benchCompareHead"></thead>
           <tbody id="benchCompareBody"></tbody>
@@ -56,23 +55,21 @@
       <div id="benchChartContainer" class="chart-container">
         <canvas id="benchChart"></canvas>
       </div>
+      <p id="benchChartNote" class="bench-chart-note hidden"></p>
     </div>
     </div><!-- /benchPanel-traditional -->
 
     <!-- Word500 tab -->
     <div id="benchPanel-word500" class="bench-tab-panel hidden" role="tabpanel" aria-labelledby="benchTabBtn-word500">
-      <!-- Run metadata -->
       <div class="w500-run-bar">
         <span id="w500RunMeta" class="w500-run-meta"></span>
       </div>
-
-      <!-- Toolbar -->
       <div class="bench-toolbar">
         <div class="bench-filters">
-          <input type="text" id="w500ModelFilter" class="bench-search-input" placeholder="Filter by model name...">
-          <div id="w500TestFilter" class="bench-checkbox-group">
-            <!-- Populated by JS -->
-          </div>
+          <input type="text" id="w500ModelFilter" class="bench-search-input" placeholder="Filter by model name..." aria-label="Filter by model name">
+          <label class="bench-complete-toggle" title="Only show models that ran every checked test and scored above zero on at least one">
+            <input type="checkbox" id="w500CompleteOnly"> Complete rows only
+          </label>
         </div>
         <div class="bench-actions">
           <label class="w500-sort-metric">Priority
@@ -87,17 +84,16 @@
           <button id="w500BackBtn" class="btn btn-secondary bench-back-btn hidden">&larr; Back</button>
         </div>
       </div>
+      <!-- Full-width so each Vision / No Vision group fits on one row -->
+      <div id="w500TestFilter" class="bench-checkbox-group">
+        <!-- Populated by JS: Vision / No Vision fieldsets -->
+      </div>
 
-      <!-- Main table view -->
       <div id="w500TableView" class="bench-table-view">
-        <div class="table-wrapper">
+        <div class="bench-scroll" tabindex="0" aria-label="Word500 results table, scrollable">
           <table class="bench-pivot-table w500-table" id="w500Table">
-            <thead id="w500TableHead">
-              <!-- Populated by JS -->
-            </thead>
-            <tbody id="w500TableBody">
-              <!-- Populated by JS -->
-            </tbody>
+            <thead id="w500TableHead"><!-- Populated by JS --></thead>
+            <tbody id="w500TableBody"><!-- Populated by JS --></tbody>
           </table>
         </div>
         <div id="w500NoResults" class="no-results-message hidden">No matching results found.</div>
@@ -109,30 +105,68 @@
         </div>
       </div>
 
-      <!-- Compare view -->
       <div id="w500CompareView" class="bench-compare-view hidden">
         <h2>Model Comparison</h2>
         <div id="w500CompareModels" class="bench-compare-models"></div>
-        <div class="table-wrapper">
-          <table class="bench-compare-table w500-compare-table" id="w500CompareTable">
+        <div class="bench-scroll" tabindex="0" aria-label="Word500 comparison table, scrollable">
+          <table class="w500-compare-table" id="w500CompareTable">
             <thead id="w500CompareHead"></thead>
             <tbody id="w500CompareBody"></tbody>
           </table>
         </div>
         <div class="chart-container">
           <h3 class="w500-chart-title">Accuracy by test</h3>
-          <div class="w500-chart-wrap">
-            <canvas id="w500ChartAccuracy"></canvas>
-          </div>
+          <div class="w500-chart-wrap"><canvas id="w500ChartAccuracy"></canvas></div>
         </div>
         <div class="chart-container">
           <h3 class="w500-chart-title">Average completion tokens by test</h3>
-          <div class="w500-chart-wrap">
-            <canvas id="w500ChartTokens"></canvas>
-          </div>
+          <div class="w500-chart-wrap"><canvas id="w500ChartTokens"></canvas></div>
         </div>
       </div>
     </div><!-- /benchPanel-word500 -->
+
+    <!-- Methodology & caveats: static, shared by both tabs -->
+    <section class="bench-methodology" aria-label="Methodology and caveats">
+      <h2>Methodology</h2>
+      <div class="bench-method-grid">
+        <div>
+          <h3>Consistency</h3>
+          <p>Every model on this page benchmarked on the same RTX PRO 6000 Blackwell (96&nbsp;GB) at 450&nbsp;W TDP to keep every score comparable. </p>
+          <h3>Thinking policy</h3>
+          <p>Reasoning is enabled for Arena-Hard and the six reasoning benches (GPQA-Diamond, AIME 2025, AIME 2026, LiveCodeBench, SimpleQA, AA-LCR), and forced off for BFCL-v4, MMLU-Pro, HumanEval+, MBPP+, and IFEval. Both were verified from reasoning tokens in the raw outputs.</p>
+        </div>
+        <div>
+          <h3>Judge</h3>
+          <p>Arena-Hard, SimpleQA and AA-LCR are judged by <code>deepseek/deepseek-v4-flash-0731</code> at temperature 0.0 via OpenRouter. Every Arena-Hard result carries a judge audit; invalid verdicts were retried at staggered temperatures until zero invalid games remained.</p>
+          <h3>Serving parameters</h3>
+          <p>Serving parameters (temperature, context, batch size, tool parser) are tuned per model by design (the suite does not define them). Click a model name to see the parameters its runs used. Latency is mean seconds per sample on the same GPU, but batch size differs per model, so treat it as an efficiency hint rather than a controlled speed test.</p>
+        </div>
+      </div>
+
+      <h2>Reading the tables</h2>
+      <div class="bench-method-grid">
+        <div>
+          <h3>Overall</h3>
+          <p>Overall is an equal-weight average of the benchmark columns currently checked. It follows your selected checkboxes, and the header states how many columns it covers. Uncheck a benchmark and every Overall updates. </p>
+          <h3>Word500</h3>
+          <p>Word500 is a six-board puzzle benchmark: 10 samples per board, 60 per vision-capable model. NoVision-only runs (30 samples, boards described as text) are the correct result for text-only models.</p>
+        </div>
+        <div>
+          <h3>Dashes</h3>
+          <p>A dash means no data for that model/benchmark. For example, Gemma3-1B has no AA-LCR row (its 32k context cannot fit the ~128k-token prompts). AA-LCR first attempts that hit the context gate were re-run at larger context, and the scored rerun is published here.</p>
+          <h3>Flags</h3>
+          <p>Word500 flags are meaningful: <strong>⛔</strong> doom-loop aborts and <strong>⚠</strong> token-limit truncations show how a model failed, not just that it did. Several small models doom-loop consistently on Word500; the flag counts make that visible at a glance.</p>
+        </div>
+      </div>
+
+      <h2>Caveats</h2>
+      <ul class="bench-caveats">
+        <li><strong>Gemma3-1B-Q4_0 BFCL:</strong> 1 of 300 samples errored with context overflow (32,793 tokens &gt; 32,768 context) and counts as incorrect; impact about a third of a point.</li>
+        <li><strong>Word500 0.0% scores are genuine</strong> (raw-verified, zero errors) for Spark-X2.5-1.7B, Gemma4-E4B-it-Q4_0, Gemma4-E2B-it-Q4_0, LFM2.5-2.6B, LFM2.5-8B-A1B, Ling-3.0-tiny, Ling-3.0-tiny-Q4_K_M, MiniCPM5-2B and Gemma3-1B-Q4_0. These models scored nothing on any board.</li>
+        <li><strong>Hy4-Flash-Quench6K scored 30/30 on Word500 NoVision</strong> - a verified perfect score. It has no vision support in this engine, so the vision boards were not run; a vision-capable run is planned.</li>
+        <li>Most benchmarks are subsets of the entire set. Low absolute scores across the fleet are expected. Compare models against each other, not against the full-set scale.</li>
+      </ul>
+    </section>
   </div>
 </section>
 
@@ -143,9 +177,7 @@
       <h2 id="benchModalTitle">Model Details</h2>
       <button id="benchModalClose" class="bench-modal-close">&times;</button>
     </div>
-    <div class="bench-modal-body" id="benchModalBody">
-      <!-- Populated by JS -->
-    </div>
+    <div class="bench-modal-body" id="benchModalBody"><!-- Populated by JS --></div>
   </div>
 </div>
 
