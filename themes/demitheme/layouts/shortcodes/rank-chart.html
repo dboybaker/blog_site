@@ -1,0 +1,34 @@
+{{- $file := .Get "data" -}}
+{{- $models := index hugo.Data $file -}}
+{{- if not $models -}}
+  {{- errorf "rank-chart: no data file named %q (%s)" $file .Position -}}
+{{- end -}}
+{{- $models = sort $models "overall" "desc" -}}
+{{- $total := len $models -}}
+<figure class="rank-chart" data-rank-chart>
+  <figcaption>
+    <strong data-rank-title aria-live="polite">Overall score, all {{ $total }} models</strong>
+    <span>Average of 12 benchmarks, on a scale of 0 to 1.</span>
+  </figcaption>
+
+  <div class="rank-filters" role="group" aria-label="Show models by size">
+    <button type="button" data-size="all" aria-pressed="true" disabled>All</button>
+    <button type="button" data-size="large" aria-pressed="false" disabled><span class="key">Large</span><span class="note">over 50B</span></button>
+    <button type="button" data-size="medium" aria-pressed="false" disabled><span class="key">Medium</span><span class="note">15–50B</span></button>
+    <button type="button" data-size="small" aria-pressed="false" disabled><span class="key">Small</span><span class="note">up to 15B</span></button>
+  </div>
+
+  <ol class="rank-list" role="list">
+    {{- range $i, $m := $models }}
+    {{- $params := float $m.params }}
+    {{- $size := cond (gt $params 50.0) "large" (cond (gt $params 15.0) "medium" "small") }}
+    <li class="rank-row" data-size="{{ $size }}">
+      <span class="rank">{{ add $i 1 }}</span>
+      <span class="track" aria-hidden="true"><span class="bar" style="{{ printf "width:%.2f%%" (mul 100 (float $m.overall)) | safeCSS }}"></span></span>
+      <span class="name">{{ $m.name }}</span>
+      <span class="size">{{ $m.params }}B</span>
+      <span class="score">{{ printf "%.3f" (float $m.overall) }}</span>
+    </li>
+    {{- end }}
+  </ol>
+</figure>

@@ -24,3 +24,4 @@
 !/data/blog/
 !/data/blog/*/
 !/data/blog/*/*_results.json
+!/data/big_benchmark_rerun.yaml

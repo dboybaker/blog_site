@@ -1,0 +1,108 @@
+.rank-chart {
+  --large: #c4496a;
+  --medium: #6a50d6;
+  --small: #14838a;
+  container-type: inline-size;
+  margin: 2rem 0;
+  padding: 18px 14px 14px;
+  border: 1px solid #2b2b38;
+  border-radius: 12px;
+  background: #1a1a24;
+  color: #e9e8f2;
+}
+.rank-chart [data-size="large"]  { --c: var(--large); }
+.rank-chart [data-size="medium"] { --c: var(--medium); }
+.rank-chart [data-size="small"]  { --c: var(--small); }
+
+.rank-chart figcaption strong { display: block; font-size: 16px; line-height: 1.35; }
+.rank-chart figcaption span { display: block; margin-top: 3px; font-size: 13px; color: #a9a8b8; }
+
+/* Buttons, which double as the color key */
+.rank-filters {
+  display: grid;
+  grid-template-columns: 44px repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 14px 0 12px;
+}
+.rank-filters button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 4px 2px;
+  border: 1px solid #353545;
+  border-radius: 8px;
+  background: #14141c;
+  color: #e9e8f2;
+  font: 600 13px/1.3 Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.rank-filters button[aria-pressed="true"] { border-color: #8b7ae0; background: #2c2650; }
+.rank-filters button:disabled { cursor: default; }
+.rank-filters button:focus-visible { outline: 2px solid #c9bdff; outline-offset: 2px; }
+.rank-filters .key::before {
+  content: "";
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 6px;
+  border-radius: 3px;
+  background: var(--c);
+}
+.rank-filters .note { font-size: 11px; font-weight: 500; color: #b4b3c2; }
+
+/* Rows. Phone first: name and bar share column 2 */
+.rank-chart .rank-list { list-style: none; margin: 0; padding: 0; }
+.rank-chart .rank-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 40px;
+  column-gap: 8px;
+  align-items: center;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+}
+.rank-chart .rank-row[hidden] { display: none; }
+
+.rank-row .rank,
+.rank-row .size,
+.rank-row .score { font: 500 12px "JetBrains Mono", monospace; text-align: right; color: #a9a8b8; }
+.rank-row .score { grid-area: 1 / 3; font-weight: 700; font-size: 12.5px; color: #fff; }
+.rank-row .rank  { grid-area: 1 / 1; }
+.rank-row .track { grid-area: 1 / 2; height: 22px; border-radius: 0 4px 4px 0; background: #23232f; }
+.rank-row .bar   { display: block; height: 100%; border-radius: inherit; background: var(--c); }
+.rank-row .name  {
+  grid-area: 1 / 2;
+  z-index: 1;
+  min-width: 0;
+  padding-left: 8px;
+  font: 600 12px Inter, system-ui, sans-serif;
+  font-size: clamp(10px, 3.75cqi, 12px); /* shrinks a little on very narrow phones */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #fff;
+}
+/* No room for this on phones, but keep it for screen readers */
+.rank-row .size {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Wide enough: the name gets its own column */
+@container (min-width: 560px) {
+  .rank-filters { display: flex; gap: 8px; }
+  .rank-filters button { flex-direction: row; gap: 7px; min-height: 40px; padding: 0 12px; }
+  .rank-filters .note { font-size: 13px; }
+
+  .rank-chart .rank-row { grid-template-columns: 22px 246px 44px minmax(0, 1fr) 44px; }
+  .rank-row .name  { padding-left: 0; font-size: 13px; }
+  .rank-row .size  { position: static; grid-area: 1 / 3; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .rank-row .track { grid-area: 1 / 4; height: 16px; }
+  .rank-row .score { grid-area: 1 / 5; }
+}

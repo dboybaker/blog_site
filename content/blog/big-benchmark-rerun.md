@@ -17,6 +17,304 @@ cardImage: "cardimage.png"
 <span><strong>Suite:</strong> v2.3, run December 10 to 24, 2026</span>
 {{< /ctx-bar >}}
 
+{{< chart type="scatter" height="480" >}}
+{
+  "datasets": [
+    {
+      "label": "Large (>50B)",
+      "data": [
+        {
+          "x": 95.0,
+          "y": 0.828,
+          "label": "Mistral-5-Nano-Basalt\n95B · Overall 0.8280"
+        },
+        {
+          "x": 157.0,
+          "y": 0.8199,
+          "label": "Hy4-Flash-Quench6K\n157B · Overall 0.8199"
+        },
+        {
+          "x": 95.0,
+          "y": 0.8103,
+          "label": "Mistral-5-Nano-Quench6K\n95B · Overall 0.8103"
+        },
+        {
+          "x": 125.0,
+          "y": 0.7961,
+          "label": "Swift-1.5-Qwen3.8-Flash-Next-NVFP4\n125B · Overall 0.7961"
+        },
+        {
+          "x": 125.0,
+          "y": 0.7511,
+          "label": "Qwen3.8-Flash-Next-Quench6K\n125B · Overall 0.7511"
+        },
+        {
+          "x": 125.0,
+          "y": 0.7481,
+          "label": "Qwen3.8-Flash-Next-UD-Q4_K_XL\n125B · Overall 0.7481"
+        },
+        {
+          "x": 125.0,
+          "y": 0.7473,
+          "label": "Qwen3.8-Flash-Next-NVFP4\n125B · Overall 0.7473"
+        },
+        {
+          "x": 320.0,
+          "y": 0.7309,
+          "label": "GLM-5.3-Flash-Maya-M\n320B · Overall 0.7309"
+        },
+        {
+          "x": 122.0,
+          "y": 0.682,
+          "label": "Qwen3.5-122B-A10B-Q4_K_M\n122B · Overall 0.6820"
+        }
+      ],
+      "pointRadius": 6,
+      "pointHoverRadius": 8,
+      "pointBackgroundColor": "rgba(255, 107, 156, 0.65)",
+      "pointBorderColor": "rgba(255, 107, 156, 1)",
+      "pointBorderWidth": 1.5
+    },
+    {
+      "label": "Medium (15–50B)",
+      "data": [
+        {
+          "x": 30.0,
+          "y": 0.8286,
+          "label": "Muse-Glimmer-1.5-BF16\n30B · Overall 0.8286"
+        },
+        {
+          "x": 31.0,
+          "y": 0.8218,
+          "label": "Gemma4-31B-it-QAT-UD-Q4_K_XL\n31B · Overall 0.8218"
+        },
+        {
+          "x": 30.0,
+          "y": 0.8174,
+          "label": "Muse-Glimmer-1.5-Basalt\n30B · Overall 0.8174"
+        },
+        {
+          "x": 31.0,
+          "y": 0.8153,
+          "label": "Gemma4-31B-Q8\n31B · Overall 0.8153"
+        },
+        {
+          "x": 30.0,
+          "y": 0.7964,
+          "label": "Muse-Glimmer-30B-UD-Q8_K_XL\n30B · Overall 0.7964"
+        },
+        {
+          "x": 26.4,
+          "y": 0.7719,
+          "label": "Inkling-2-Mini-NVFP4\n26.4B · Overall 0.7719"
+        },
+        {
+          "x": 26.0,
+          "y": 0.7612,
+          "label": "Gemma4-26B-BF16\n26B · Overall 0.7612"
+        },
+        {
+          "x": 35.0,
+          "y": 0.7591,
+          "label": "Qwen4-35B-NVFP4-Quench6K\n35B · Overall 0.7591"
+        },
+        {
+          "x": 35.0,
+          "y": 0.7584,
+          "label": "Qwen4-35B-NVFP4\n35B · Overall 0.7584"
+        },
+        {
+          "x": 26.0,
+          "y": 0.7509,
+          "label": "Gemma4-26B-NVFP4\n26B · Overall 0.7509"
+        },
+        {
+          "x": 27.0,
+          "y": 0.7336,
+          "label": "Qwen3.8-27B-NVFP4\n27B · Overall 0.7336"
+        },
+        {
+          "x": 27.0,
+          "y": 0.7323,
+          "label": "Qwen3.8-27B-FP8\n27B · Overall 0.7323"
+        },
+        {
+          "x": 27.0,
+          "y": 0.7318,
+          "label": "Qwen3.8-27B-Q8\n27B · Overall 0.7318"
+        },
+        {
+          "x": 35.0,
+          "y": 0.6619,
+          "label": "Qwen3.6-35B-A3B-UD-Q6_K_XL\n35B · Overall 0.6619"
+        },
+        {
+          "x": 27.0,
+          "y": 0.6615,
+          "label": "Qwen3.6-27B-Q8_0\n27B · Overall 0.6615"
+        },
+        {
+          "x": 27.0,
+          "y": 0.6524,
+          "label": "Qwen3.6-27B-INT4\n27B · Overall 0.6524"
+        }
+      ],
+      "pointRadius": 6,
+      "pointHoverRadius": 8,
+      "pointBackgroundColor": "rgba(124, 92, 252, 0.65)",
+      "pointBorderColor": "rgba(124, 92, 252, 1)",
+      "pointBorderWidth": 1.5
+    },
+    {
+      "label": "Small (≤15B)",
+      "data": [
+        {
+          "x": 15.0,
+          "y": 0.7329,
+          "label": "MiniCPM5-15B-A2.5B\n15B · Overall 0.7329"
+        },
+        {
+          "x": 12.0,
+          "y": 0.7027,
+          "label": "Gemma4-12B-Q4\n12B · Overall 0.7027"
+        },
+        {
+          "x": 3.0,
+          "y": 0.6538,
+          "label": "Nanbeige4.2-3B-Q8\n3B · Overall 0.6538"
+        },
+        {
+          "x": 3.0,
+          "y": 0.6394,
+          "label": "Nanbeige4.2-3B-Q4_K_M\n3B · Overall 0.6394"
+        },
+        {
+          "x": 8.0,
+          "y": 0.6073,
+          "label": "Gemma4-E4B-it-Q4_0\n8B · Overall 0.6073"
+        },
+        {
+          "x": 2.0,
+          "y": 0.5989,
+          "label": "MiniCPM5-2B\n2B · Overall 0.5989"
+        },
+        {
+          "x": 4.0,
+          "y": 0.5624,
+          "label": "Spark-X2.5-4B\n4B · Overall 0.5624"
+        },
+        {
+          "x": 9.0,
+          "y": 0.5487,
+          "label": "Qwen3.8-9B-Distill\n9B · Overall 0.5487"
+        },
+        {
+          "x": 7.9,
+          "y": 0.5383,
+          "label": "Ling-3.0-tiny-Q4_K_M\n7.9B · Overall 0.5383"
+        },
+        {
+          "x": 4.0,
+          "y": 0.5358,
+          "label": "Spark-X2.6-4B-Q8\n4B · Overall 0.5358"
+        },
+        {
+          "x": 5.1,
+          "y": 0.5158,
+          "label": "Gemma4-E2B-it-Q4_0\n5.1B · Overall 0.5158"
+        },
+        {
+          "x": 2.6,
+          "y": 0.5131,
+          "label": "LFM2.5-2.6B\n2.6B · Overall 0.5131"
+        },
+        {
+          "x": 8.0,
+          "y": 0.4927,
+          "label": "LFM2.5-8B-A1B\n8B · Overall 0.4927"
+        },
+        {
+          "x": 7.9,
+          "y": 0.4621,
+          "label": "Ling-3.0-tiny\n7.9B · Overall 0.4621"
+        },
+        {
+          "x": 1.7,
+          "y": 0.331,
+          "label": "Spark-X2.5-1.7B\n1.7B · Overall 0.3310"
+        },
+        {
+          "x": 1.0,
+          "y": 0.1806,
+          "label": "Gemma3-1B-Q4_0\n1B · Overall 0.1806"
+        }
+      ],
+      "pointRadius": 6,
+      "pointHoverRadius": 8,
+      "pointBackgroundColor": "rgba(92, 214, 224, 0.65)",
+      "pointBorderColor": "rgba(92, 214, 224, 1)",
+      "pointBorderWidth": 1.5
+    }
+  ],
+  "title": {
+    "display": true,
+    "text": "Overall vs. parameter count – all 41 models",
+    "font": {
+      "size": 16,
+      "weight": 700,
+      "style": "italic"
+    },
+    "padding": {
+      "top": 2,
+      "bottom": 2
+    }
+  },
+  "subtitle": {
+    "display": true,
+    "text": "A 30B model leads the fleet. A 320B model lands 22nd.",
+    "padding": {
+      "top": 0,
+      "bottom": 12
+    }
+  },
+  "scales": {
+    "x": {
+      "type": "logarithmic",
+      "min": 1,
+      "max": 400,
+      "ticks": {
+        "color": "#9898a8"
+      },
+      "grid": {
+        "color": "rgba(42, 42, 58, 0.5)"
+      },
+      "title": {
+        "display": true,
+        "text": "Parameter count (billions, log scale)",
+        "color": "#9898a8"
+      }
+    },
+    "y": {
+      "min": 0.15,
+      "max": 0.85,
+      "ticks": {
+        "color": "#9898a8"
+      },
+      "grid": {
+        "color": "rgba(42, 42, 58, 0.5)"
+      },
+      "title": {
+        "display": true,
+        "text": "Overall",
+        "color": "#9898a8"
+      }
+    }
+  }
+}
+{{< /chart >}}
+
+<p style="text-align: center; color: #9898a8; font-size: 13px; margin-top: -14px;">Overall = equal-weight mean of 12 benchmarks · December 2026 rerun · 41 models</p>
+
 ## Why rerun everything
 
 I was initially spurred by the desire to expand the suite selection. My original set was missing long-context reasoning and some more modern math, science, and coding tests. If I were going to add new benchmarks I was going to have to run all the models I previously had against them.
@@ -60,25 +358,7 @@ I am grouping models by total parameter count since that's what people actually 
 - Models with engrams are listed by their base model param count. Engrams stay nicely in SSD so it doesn't seem reasonable to add. 
 - I'm counting MoE by their full param count, so keep that in mind when considering "size". A dense 27B is a lot "bigger" in practice than an MoE 26b.
 
-{{< chart type="bar" height="520" >}}
-{
-  "labels": ["Muse-Glimmer-1.5-BF16", "Mistral-5-Nano-Basalt", "Gemma4-31B-it-QAT-UD-Q4_K_XL", "Hy4-Flash-Quench6K", "Muse-Glimmer-1.5-Basalt", "Gemma4-31B-Q8", "Mistral-5-Nano-Quench6K", "Muse-Glimmer-30B-UD-Q8_K_XL", "Swift-1.5-Qwen3.8-Flash-Next-NVFP4", "Inkling-2-Mini-NVFP4", "Gemma4-26B-BF16", "Qwen4-35B-NVFP4-Quench6K", "Qwen4-35B-NVFP4", "Qwen3.8-Flash-Next-Quench6K", "Gemma4-26B-NVFP4", "Qwen3.8-Flash-Next-UD-Q4_K_XL", "Qwen3.8-Flash-Next-NVFP4", "Qwen3.8-27B-NVFP4", "MiniCPM5-15B-A2.5B", "Qwen3.8-27B-FP8", "Qwen3.8-27B-Q8", "GLM-5.3-Flash-Maya-M", "Gemma4-12B-Q4", "Qwen3.5-122B-A10B-Q4_K_M", "Qwen3.6-35B-A3B-UD-Q6_K_XL", "Qwen3.6-27B-Q8_0", "Nanbeige4.2-3B-Q8", "Qwen3.6-27B-INT4", "Nanbeige4.2-3B-Q4_K_M", "Gemma4-E4B-it-Q4_0", "MiniCPM5-2B", "Spark-X2.5-4B", "Qwen3.8-9B-Distill", "Ling-3.0-tiny-Q4_K_M", "Spark-X2.6-4B-Q8", "Gemma4-E2B-it-Q4_0", "LFM2.5-2.6B", "LFM2.5-8B-A1B", "Ling-3.0-tiny", "Spark-X2.5-1.7B", "Gemma3-1B-Q4_0"],
-  "datasets": [
-    {
-      "label": "Overall (equal-weight mean of 12 benches)",
-      "data": [0.8286, 0.828, 0.8218, 0.8199, 0.8174, 0.8153, 0.8103, 0.7964, 0.7961, 0.7719, 0.7612, 0.7591, 0.7584, 0.7511, 0.7509, 0.7481, 0.7473, 0.7336, 0.7329, 0.7323, 0.7318, 0.7309, 0.7027, 0.682, 0.6619, 0.6615, 0.6538, 0.6524, 0.6394, 0.6073, 0.5989, 0.5624, 0.5487, 0.5383, 0.5358, 0.5158, 0.5131, 0.4927, 0.4621, 0.331, 0.1806],
-      "backgroundColor": ["rgba(124,92,252,0.65)", "rgba(255,107,156,0.65)", "rgba(124,92,252,0.65)", "rgba(255,107,156,0.65)", "rgba(124,92,252,0.65)", "rgba(124,92,252,0.65)", "rgba(255,107,156,0.65)", "rgba(124,92,252,0.65)", "rgba(255,107,156,0.65)", "rgba(124,92,252,0.65)", "rgba(124,92,252,0.65)", "rgba(124,92,252,0.65)", "rgba(124,92,252,0.65)", "rgba(255,107,156,0.65)", "rgba(124,92,252,0.65)", "rgba(255,107,156,0.65)", "rgba(255,107,156,0.65)", "rgba(124,92,252,0.65)", "rgba(92,214,224,0.65)", "rgba(124,92,252,0.65)", "rgba(124,92,252,0.65)", "rgba(255,107,156,0.65)", "rgba(92,214,224,0.65)", "rgba(255,107,156,0.65)", "rgba(124,92,252,0.65)", "rgba(124,92,252,0.65)", "rgba(92,214,224,0.65)", "rgba(124,92,252,0.65)", "rgba(92,214,224,0.65)", "rgba(92,214,224,0.65)", "rgba(92,214,224,0.65)", "rgba(92,214,224,0.65)", "rgba(92,214,224,0.65)", "rgba(92,214,224,0.65)", "rgba(92,214,224,0.65)", "rgba(92,214,224,0.65)", "rgba(92,214,224,0.65)", "rgba(92,214,224,0.65)", "rgba(92,214,224,0.65)", "rgba(92,214,224,0.65)", "rgba(92,214,224,0.65)"],
-      "borderWidth": 1
-    }
-  ],
-  "title": {"display": true, "text": "Overall, all 41 models (pink = Large, purple = Medium, cyan = Small)", "font": {"size": 13, "weight": 600}, "padding": {"top": 2, "bottom": 10}},
-  "legend": {"display": false},
-  "scales": {
-    "y": {"min": 0.15, "max": 0.85, "ticks": {"color": "#9898a8"}, "grid": {"color": "rgba(42,42,58,0.5)"}, "title": {"display": true, "text": "Overall", "color": "#9898a8"}},
-    "x": {"ticks": {"color": "#9898a8", "autoSkip": false, "maxRotation": 60, "minRotation": 60}, "grid": {"color": "rgba(42,42,58,0.5)"}}
-  }
-}
-{{< /chart >}}
+{{< rank-chart data="big_benchmark_rerun" >}}
 
 The headline is that the top of this table is not a 320B model. Muse-Glimmer-1.5-BF16 leads at 0.8286 at only 30B, and the top eight models all sit within 0.04 of each other. GLM-5.3-Flash at 320B lands 22nd, but this could be thanks to the lobotomized quant I have to run to make it fit. Qwen3.5-122B lands 24th. Size clearly helps at the bottom of the table (everything under 0.55 is a small model), but above 25B the spread is mostly about the architecture, not just the parameter count.
 
@@ -171,7 +451,7 @@ Doom-loop aborts are worth watching in general. Gemma4-12B, Qwen3.6-27B-INT4, an
 
 **AA-LCR is a latency massacre.** Nanbeige4.2-3B-Q4_K_M averaged 1,356 seconds per sample, about 22 minutes. Gemma4-31B-it-QAT averaged 985. Muse-Glimmer-1.5-BF16 averaged 530. The 128k-token prompts are the main cost, and the smaller models pay it most dearly. The accuracy numbers are worth reading, but latency is just big.
 
-**A good traditional score does not guarantee Word500.** Qwen3.8-9B-Distill posts a respectable 0.5487 Overall and then scores 3/60 on Word500. Gemma4-31B-Q8 is 7th overall at 0.8153 and manages 28/60 while using only 7,411 tokens per sample, which is efficient in the worst way: it decides quickly and decides wrong. Word500 is measuring something the other twelve do not, and the correlation is weaker than I expected.
+**A good traditional score does not guarantee Word500.** Qwen3.8-9B-Distill posts a respectable 0.5487 Overall and then scores 3/60 on Word500. Gemma4-31B-Q8 is 6th overall at 0.8153 and manages 28/60 while using only 7,411 tokens per sample, which is efficient in the worst way: it decides quickly and decides wrong. Word500 is measuring something the other twelve do not, and the correlation is weaker than I expected.
 
 
 ## Caveats

@@ -32,6 +32,8 @@
     - "title":  Chart.js title options. {"display": true, "text": "..."} leads
                 the chart with a descriptive line in place of a dataset
                 legend, which reads better for single-series charts.
+    - "subtitle": Chart.js subtitle options, merged the same way. Handy for
+                the one-line takeaway under a chart title.
     - "tooltip": Chart.js tooltip options, merged over a default that shows
                 a data point's "label" field (when present) instead of
                 bare coordinates.
@@ -93,13 +95,23 @@
         family: "'Inter', sans-serif"
       }
     },
+    subtitle: {
+      display: false,
+      color: '#a9a8b8',
+      font: {
+        family: "'Inter', sans-serif",
+        size: 13
+      }
+    },
     tooltip: {
       // Data points may carry a "label" field (e.g. the model name on a
       // scatter point); show it instead of the bare (x, y) coordinates.
       callbacks: {
         label: function(context) {
           if (context.raw && typeof context.raw.label === 'string') {
-            return context.raw.label;
+            // A "\n" in a point's label becomes its own tooltip line, so
+            // "Name\n30B · Overall 0.8286" reads as two lines, not one.
+            return context.raw.label.split('\n');
           }
           return context.dataset.label + ': (' + context.parsed.x + ', ' + context.parsed.y + ')';
         }
@@ -107,7 +119,7 @@
     }
   };
 
-  ['legend', 'title', 'tooltip'].forEach(function(key) {
+  ['legend', 'title', 'subtitle', 'tooltip'].forEach(function(key) {
     var override = chartData[key];
     if (!override) return;
     plugins[key] = Object.assign({}, plugins[key], override);
@@ -116,6 +128,34 @@
     if (override.callbacks) plugins[key].callbacks = Object.assign({}, plugins[key].callbacks, override.callbacks);
   });
 
+  // Axis defaults, merged with any "scales" key in the chart JSON.
+  var scales = chartData.scales ? Object.assign({}, chartData.scales, {
+    x: (chartData.scales.x || Object.assign({}, {
+      ticks: { color: '#9898a8' },
+      grid: { color: 'rgba(42, 42, 58, 0.5)' }
+    })),
+    y: (chartData.scales.y || Object.assign({}, {
+      ticks: { color: '#9898a8' },
+      grid: { color: 'rgba(42, 42, 58, 0.5)' }
+    }))
+  }) : {
+    x: {
+      ticks: { color: '#9898a8' },
+      grid: { color: 'rgba(42, 42, 58, 0.5)' }
+    },
+    y: {
+      ticks: { color: '#9898a8' },
+      grid: { color: 'rgba(42, 42, 58, 0.5)' }
+    }
+  };
+
+  // JSON cannot express a tick callback, so a logarithmic axis (parameter
+  // counts in billions) gets one here: 1, 2, 5, 10, ... become 1B, 2B, 5B, ...
+  if (scales.x && scales.x.type === 'logarithmic') {
+    scales.x.ticks = scales.x.ticks || {};
+    scales.x.ticks.callback = function(value) { return value + 'B'; };
+  }
+
   new Chart(ctx, {
     type: '{{ $chartType }}',
     data: chartData,
@@ -123,25 +163,7 @@
       responsive: true,
       maintainAspectRatio: false,
       plugins: plugins,
-      scales: chartData.scales ? Object.assign({}, chartData.scales, {
-        x: (chartData.scales.x || Object.assign({}, {
-          ticks: { color: '#9898a8' },
-          grid: { color: 'rgba(42, 42, 58, 0.5)' }
-        })),
-        y: (chartData.scales.y || Object.assign({}, {
-          ticks: { color: '#9898a8' },
-          grid: { color: 'rgba(42, 42, 58, 0.5)' }
-        }))
-      }) : {
-        x: {
-          ticks: { color: '#9898a8' },
-          grid: { color: 'rgba(42, 42, 58, 0.5)' }
-        },
-        y: {
-          ticks: { color: '#9898a8' },
-          grid: { color: 'rgba(42, 42, 58, 0.5)' }
-        }
-      }
+      scales: scales
     }
   });
 })();
