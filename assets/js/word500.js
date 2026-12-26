@@ -30,11 +30,20 @@
   const models = {};
   sortedRuns.forEach((run) => run.models.forEach((m) => { if (!models[m]) models[m] = { run, res: run.results[m] }; }));
   const modelNames = Object.keys(models).sort();
-  const testDefs = sortedRuns[0].tests.map((t) => ({
-    name: t.name,
-    kind: t.vision ? "image" : "text",
-    word: t.name.replace(/-NoVision$/, "").replace(/Word500$/, ""),
+  // Board list is the union across all runs, not the newest run's list:
+  // the newest run may be a text-only (-NoVision) run, which would
+  // otherwise hide every image board (and mark every model partial).
+  const seenTests = new Map();
+  rawData.runs.forEach((run) => run.tests.forEach((t) => {
+    if (!seenTests.has(t.name)) seenTests.set(t.name, t);
   }));
+  const testDefs = [...seenTests.values()]
+    .sort((a, b) => Number(b.vision) - Number(a.vision)) // image boards first
+    .map((t) => ({
+      name: t.name,
+      kind: t.vision ? "image" : "text",
+      word: t.name.replace(/-NoVision$/, "").replace(/Word500$/, ""),
+    }));
   const testsOfKind = (kind) => testDefs.filter((t) => t.kind === kind);
 
   const $ = (s) => document.querySelector(s);
