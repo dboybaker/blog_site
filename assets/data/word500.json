@@ -30609,7 +30609,7 @@
         "concurrency": 4
       },
       "models": [
-        "Mistral-5-Nano-Quench6K"
+        "Mistral-5-Nano-MXFP4-Quench6K"
       ],
       "tests": [
         {
@@ -30666,7 +30666,7 @@
         "thinking_avg": 24702.8
       },
       "results": {
-        "Mistral-5-Nano-Quench6K": {
+        "Mistral-5-Nano-MXFP4-Quench6K": {
           "overall": {
             "n": 60,
             "ok": 60,
@@ -31633,7 +31633,7 @@
         "concurrency": 3
       },
       "models": [
-        "Hy4-Flash-Quench6K"
+        "Hy4-Flash-NVFP4-Quench6K"
       ],
       "tests": [
         {
@@ -31675,7 +31675,7 @@
         "thinking_avg": 24942.8
       },
       "results": {
-        "Hy4-Flash-Quench6K": {
+        "Hy4-Flash-NVFP4-Quench6K": {
           "overall": {
             "n": 30,
             "ok": 30,
@@ -32180,7 +32180,7 @@
         "concurrency": 4
       },
       "models": [
-        "Mistral-5-Nano-Basalt"
+        "Mistral-5-Nano-MXFP4-Basalt"
       ],
       "tests": [
         {
@@ -32237,7 +32237,7 @@
         "thinking_avg": 26806.9
       },
       "results": {
-        "Mistral-5-Nano-Basalt": {
+        "Mistral-5-Nano-MXFP4-Basalt": {
           "overall": {
             "n": 60,
             "ok": 60,
@@ -33204,7 +33204,7 @@
         "concurrency": 4
       },
       "models": [
-        "Muse-Glimmer-1.5-Basalt"
+        "Muse-Glimmer-1.5-NVFP4-Basalt"
       ],
       "tests": [
         {
@@ -33261,7 +33261,7 @@
         "thinking_avg": 36461
       },
       "results": {
-        "Muse-Glimmer-1.5-Basalt": {
+        "Muse-Glimmer-1.5-NVFP4-Basalt": {
           "overall": {
             "n": 60,
             "ok": 60,
@@ -34775,7 +34775,7 @@
         "concurrency": 8
       },
       "models": [
-        "Qwen3.8-Flash-Next-Quench6K"
+        "Qwen3.8-Flash-Next-NVFP4-Quench6K"
       ],
       "tests": [
         {
@@ -34832,7 +34832,7 @@
         "thinking_avg": 51935.6
       },
       "results": {
-        "Qwen3.8-Flash-Next-Quench6K": {
+        "Qwen3.8-Flash-Next-NVFP4-Quench6K": {
           "overall": {
             "n": 60,
             "ok": 60,

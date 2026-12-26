@@ -2863,7 +2863,7 @@
     ]
   },
   {
-    "model": "Hy4-Flash-Quench6K",
+    "model": "Hy4-Flash-NVFP4-Quench6K",
     "benchmark": "BFCL-v4",
     "date": "2026-12-10T18:09:58",
     "run": "2026-12-10_17-54-29",
@@ -2906,7 +2906,7 @@
     "model_notes": "Batch size 3."
   },
   {
-    "model": "Hy4-Flash-Quench6K",
+    "model": "Hy4-Flash-NVFP4-Quench6K",
     "benchmark": "IFEval",
     "date": "2026-12-10T18:15:46",
     "run": "2026-12-10_17-54-29",
@@ -2938,7 +2938,7 @@
     ]
   },
   {
-    "model": "Hy4-Flash-Quench6K",
+    "model": "Hy4-Flash-NVFP4-Quench6K",
     "benchmark": "MMLU-Pro",
     "date": "2026-12-10T18:22:30",
     "run": "2026-12-10_17-54-29",
@@ -3020,7 +3020,7 @@
     ]
   },
   {
-    "model": "Hy4-Flash-Quench6K",
+    "model": "Hy4-Flash-NVFP4-Quench6K",
     "benchmark": "Arena-Hard",
     "date": "2026-12-21T16:08:23",
     "run": "2026-12-10_17-54-29",
@@ -3037,7 +3037,7 @@
     ]
   },
   {
-    "model": "Hy4-Flash-Quench6K",
+    "model": "Hy4-Flash-NVFP4-Quench6K",
     "benchmark": "HumanEval+",
     "date": "2026-12-10T18:44:28",
     "run": "2026-12-10_17-54-29",
@@ -3054,7 +3054,7 @@
     ]
   },
   {
-    "model": "Hy4-Flash-Quench6K",
+    "model": "Hy4-Flash-NVFP4-Quench6K",
     "benchmark": "MBPP+",
     "date": "2026-12-10T18:57:57",
     "run": "2026-12-10_17-54-29",
@@ -3071,7 +3071,7 @@
     ]
   },
   {
-    "model": "Hy4-Flash-Quench6K",
+    "model": "Hy4-Flash-NVFP4-Quench6K",
     "benchmark": "GPQA-Diamond",
     "date": "2026-12-10T19:43:36",
     "run": "2026-12-10_17-54-29",
@@ -3088,7 +3088,7 @@
     ]
   },
   {
-    "model": "Hy4-Flash-Quench6K",
+    "model": "Hy4-Flash-NVFP4-Quench6K",
     "benchmark": "AIME 2025",
     "date": "2026-12-10T19:52:48",
     "run": "2026-12-10_17-54-29",
@@ -3105,7 +3105,7 @@
     ]
   },
   {
-    "model": "Hy4-Flash-Quench6K",
+    "model": "Hy4-Flash-NVFP4-Quench6K",
     "benchmark": "AIME 2026",
     "date": "2026-12-10T20:01:28",
     "run": "2026-12-10_17-54-29",
@@ -3122,7 +3122,7 @@
     ]
   },
   {
-    "model": "Hy4-Flash-Quench6K",
+    "model": "Hy4-Flash-NVFP4-Quench6K",
     "benchmark": "LiveCodeBench v6",
     "date": "2026-12-10T20:14:09",
     "run": "2026-12-10_17-54-29",
@@ -3139,7 +3139,7 @@
     ]
   },
   {
-    "model": "Hy4-Flash-Quench6K",
+    "model": "Hy4-Flash-NVFP4-Quench6K",
     "benchmark": "SimpleQA",
     "date": "2026-12-10T20:57:56",
     "run": "2026-12-10_17-54-29",
@@ -3166,7 +3166,7 @@
     ]
   },
   {
-    "model": "Hy4-Flash-Quench6K",
+    "model": "Hy4-Flash-NVFP4-Quench6K",
     "benchmark": "AA-LCR",
     "date": "2026-12-10T21:26:38",
     "run": "2026-12-10_17-54-29",
@@ -5423,7 +5423,7 @@
     ]
   },
   {
-    "model": "Mistral-5-Nano-Basalt",
+    "model": "Mistral-5-Nano-MXFP4-Basalt",
     "benchmark": "BFCL-v4",
     "date": "2026-12-22T11:08:10",
     "run": "gui-20261222-110332-001",
@@ -5466,7 +5466,7 @@
     "model_notes": "Batch size 4."
   },
   {
-    "model": "Mistral-5-Nano-Basalt",
+    "model": "Mistral-5-Nano-MXFP4-Basalt",
     "benchmark": "IFEval",
     "date": "2026-12-22T11:14:34",
     "run": "gui-20261222-110332-001",
@@ -5498,7 +5498,7 @@
     ]
   },
   {
-    "model": "Mistral-5-Nano-Basalt",
+    "model": "Mistral-5-Nano-MXFP4-Basalt",
     "benchmark": "MMLU-Pro",
     "date": "2026-12-22T11:20:12",
     "run": "gui-20261222-110332-001",
@@ -5580,7 +5580,7 @@
     ]
   },
   {
-    "model": "Mistral-5-Nano-Basalt",
+    "model": "Mistral-5-Nano-MXFP4-Basalt",
     "benchmark": "Arena-Hard",
     "date": "2026-12-22T11:37:43",
     "run": "gui-20261222-110332-001",
@@ -5597,7 +5597,7 @@
     ]
   },
   {
-    "model": "Mistral-5-Nano-Basalt",
+    "model": "Mistral-5-Nano-MXFP4-Basalt",
     "benchmark": "HumanEval+",
     "date": "2026-12-22T12:13:31",
     "run": "gui-20261222-110332-001",
@@ -5614,7 +5614,7 @@
     ]
   },
   {
-    "model": "Mistral-5-Nano-Basalt",
+    "model": "Mistral-5-Nano-MXFP4-Basalt",
     "benchmark": "MBPP+",
     "date": "2026-12-22T12:19:36",
     "run": "gui-20261222-110332-001",
@@ -5631,7 +5631,7 @@
     ]
   },
   {
-    "model": "Mistral-5-Nano-Basalt",
+    "model": "Mistral-5-Nano-MXFP4-Basalt",
     "benchmark": "GPQA-Diamond",
     "date": "2026-12-22T12:00:30",
     "run": "gui-20261222-110332-001",
@@ -5648,7 +5648,7 @@
     ]
   },
   {
-    "model": "Mistral-5-Nano-Basalt",
+    "model": "Mistral-5-Nano-MXFP4-Basalt",
     "benchmark": "AIME 2025",
     "date": "2026-12-22T12:05:26",
     "run": "gui-20261222-110332-001",
@@ -5665,7 +5665,7 @@
     ]
   },
   {
-    "model": "Mistral-5-Nano-Basalt",
+    "model": "Mistral-5-Nano-MXFP4-Basalt",
     "benchmark": "AIME 2026",
     "date": "2026-12-22T12:10:54",
     "run": "gui-20261222-110332-001",
@@ -5682,7 +5682,7 @@
     ]
   },
   {
-    "model": "Mistral-5-Nano-Basalt",
+    "model": "Mistral-5-Nano-MXFP4-Basalt",
     "benchmark": "LiveCodeBench v6",
     "date": "2026-12-22T12:27:15",
     "run": "gui-20261222-110332-001",
@@ -5699,7 +5699,7 @@
     ]
   },
   {
-    "model": "Mistral-5-Nano-Basalt",
+    "model": "Mistral-5-Nano-MXFP4-Basalt",
     "benchmark": "SimpleQA",
     "date": "2026-12-22T12:35:24",
     "run": "gui-20261222-110332-001",
@@ -5726,7 +5726,7 @@
     ]
   },
   {
-    "model": "Mistral-5-Nano-Basalt",
+    "model": "Mistral-5-Nano-MXFP4-Basalt",
     "benchmark": "AA-LCR",
     "date": "2026-12-22T12:47:46",
     "run": "gui-20261222-110332-001",
@@ -5743,7 +5743,7 @@
     ]
   },
   {
-    "model": "Mistral-5-Nano-Quench6K",
+    "model": "Mistral-5-Nano-MXFP4-Quench6K",
     "benchmark": "BFCL-v4",
     "date": "2026-12-21T21:09:57",
     "run": "gui-20261221-210157-001",
@@ -5786,7 +5786,7 @@
     "model_notes": "Batch size 4."
   },
   {
-    "model": "Mistral-5-Nano-Quench6K",
+    "model": "Mistral-5-Nano-MXFP4-Quench6K",
     "benchmark": "IFEval",
     "date": "2026-12-21T21:20:09",
     "run": "gui-20261221-210157-001",
@@ -5818,7 +5818,7 @@
     ]
   },
   {
-    "model": "Mistral-5-Nano-Quench6K",
+    "model": "Mistral-5-Nano-MXFP4-Quench6K",
     "benchmark": "MMLU-Pro",
     "date": "2026-12-21T21:29:43",
     "run": "gui-20261221-210157-001",
@@ -5900,7 +5900,7 @@
     ]
   },
   {
-    "model": "Mistral-5-Nano-Quench6K",
+    "model": "Mistral-5-Nano-MXFP4-Quench6K",
     "benchmark": "Arena-Hard",
     "date": "2026-12-21T21:55:09",
     "run": "gui-20261221-210157-001",
@@ -5917,7 +5917,7 @@
     ]
   },
   {
-    "model": "Mistral-5-Nano-Quench6K",
+    "model": "Mistral-5-Nano-MXFP4-Quench6K",
     "benchmark": "HumanEval+",
     "date": "2026-12-21T23:06:07",
     "run": "gui-20261221-210157-001",
@@ -5934,7 +5934,7 @@
     ]
   },
   {
-    "model": "Mistral-5-Nano-Quench6K",
+    "model": "Mistral-5-Nano-MXFP4-Quench6K",
     "benchmark": "MBPP+",
     "date": "2026-12-21T23:15:00",
     "run": "gui-20261221-210157-001",
@@ -5951,7 +5951,7 @@
     ]
   },
   {
-    "model": "Mistral-5-Nano-Quench6K",
+    "model": "Mistral-5-Nano-MXFP4-Quench6K",
     "benchmark": "GPQA-Diamond",
     "date": "2026-12-21T22:41:33",
     "run": "gui-20261221-210157-001",
@@ -5968,7 +5968,7 @@
     ]
   },
   {
-    "model": "Mistral-5-Nano-Quench6K",
+    "model": "Mistral-5-Nano-MXFP4-Quench6K",
     "benchmark": "AIME 2025",
     "date": "2026-12-21T22:51:39",
     "run": "gui-20261221-210157-001",
@@ -5985,7 +5985,7 @@
     ]
   },
   {
-    "model": "Mistral-5-Nano-Quench6K",
+    "model": "Mistral-5-Nano-MXFP4-Quench6K",
     "benchmark": "AIME 2026",
     "date": "2026-12-21T23:01:56",
     "run": "gui-20261221-210157-001",
@@ -6002,7 +6002,7 @@
     ]
   },
   {
-    "model": "Mistral-5-Nano-Quench6K",
+    "model": "Mistral-5-Nano-MXFP4-Quench6K",
     "benchmark": "LiveCodeBench v6",
     "date": "2026-12-21T23:30:16",
     "run": "gui-20261221-210157-001",
@@ -6019,7 +6019,7 @@
     ]
   },
   {
-    "model": "Mistral-5-Nano-Quench6K",
+    "model": "Mistral-5-Nano-MXFP4-Quench6K",
     "benchmark": "SimpleQA",
     "date": "2026-12-21T23:44:55",
     "run": "gui-20261221-210157-001",
@@ -6046,7 +6046,7 @@
     ]
   },
   {
-    "model": "Mistral-5-Nano-Quench6K",
+    "model": "Mistral-5-Nano-MXFP4-Quench6K",
     "benchmark": "AA-LCR",
     "date": "2026-12-22T00:04:53",
     "run": "gui-20261221-210157-001",
@@ -6383,7 +6383,7 @@
     ]
   },
   {
-    "model": "Muse-Glimmer-1.5-Basalt",
+    "model": "Muse-Glimmer-1.5-NVFP4-Basalt",
     "benchmark": "BFCL-v4",
     "date": "2026-12-23T11:06:46",
     "run": "gui-20261223-105956-001",
@@ -6426,7 +6426,7 @@
     "model_notes": "Batch size 4."
   },
   {
-    "model": "Muse-Glimmer-1.5-Basalt",
+    "model": "Muse-Glimmer-1.5-NVFP4-Basalt",
     "benchmark": "IFEval",
     "date": "2026-12-23T11:11:21",
     "run": "gui-20261223-105956-001",
@@ -6458,7 +6458,7 @@
     ]
   },
   {
-    "model": "Muse-Glimmer-1.5-Basalt",
+    "model": "Muse-Glimmer-1.5-NVFP4-Basalt",
     "benchmark": "MMLU-Pro",
     "date": "2026-12-23T11:15:38",
     "run": "gui-20261223-105956-001",
@@ -6540,7 +6540,7 @@
     ]
   },
   {
-    "model": "Muse-Glimmer-1.5-Basalt",
+    "model": "Muse-Glimmer-1.5-NVFP4-Basalt",
     "benchmark": "Arena-Hard",
     "date": "2026-12-23T11:34:30",
     "run": "gui-20261223-105956-001",
@@ -6557,7 +6557,7 @@
     ]
   },
   {
-    "model": "Muse-Glimmer-1.5-Basalt",
+    "model": "Muse-Glimmer-1.5-NVFP4-Basalt",
     "benchmark": "HumanEval+",
     "date": "2026-12-23T12:18:51",
     "run": "gui-20261223-105956-001",
@@ -6574,7 +6574,7 @@
     ]
   },
   {
-    "model": "Muse-Glimmer-1.5-Basalt",
+    "model": "Muse-Glimmer-1.5-NVFP4-Basalt",
     "benchmark": "MBPP+",
     "date": "2026-12-23T12:22:07",
     "run": "gui-20261223-105956-001",
@@ -6591,7 +6591,7 @@
     ]
   },
   {
-    "model": "Muse-Glimmer-1.5-Basalt",
+    "model": "Muse-Glimmer-1.5-NVFP4-Basalt",
     "benchmark": "GPQA-Diamond",
     "date": "2026-12-23T12:02:31",
     "run": "gui-20261223-105956-001",
@@ -6608,7 +6608,7 @@
     ]
   },
   {
-    "model": "Muse-Glimmer-1.5-Basalt",
+    "model": "Muse-Glimmer-1.5-NVFP4-Basalt",
     "benchmark": "AIME 2025",
     "date": "2026-12-23T12:07:05",
     "run": "gui-20261223-105956-001",
@@ -6625,7 +6625,7 @@
     ]
   },
   {
-    "model": "Muse-Glimmer-1.5-Basalt",
+    "model": "Muse-Glimmer-1.5-NVFP4-Basalt",
     "benchmark": "AIME 2026",
     "date": "2026-12-23T12:12:34",
     "run": "gui-20261223-105956-001",
@@ -6642,7 +6642,7 @@
     ]
   },
   {
-    "model": "Muse-Glimmer-1.5-Basalt",
+    "model": "Muse-Glimmer-1.5-NVFP4-Basalt",
     "benchmark": "LiveCodeBench v6",
     "date": "2026-12-23T12:32:25",
     "run": "gui-20261223-105956-001",
@@ -6659,7 +6659,7 @@
     ]
   },
   {
-    "model": "Muse-Glimmer-1.5-Basalt",
+    "model": "Muse-Glimmer-1.5-NVFP4-Basalt",
     "benchmark": "SimpleQA",
     "date": "2026-12-23T13:12:20",
     "run": "gui-20261223-105956-001",
@@ -6686,7 +6686,7 @@
     ]
   },
   {
-    "model": "Muse-Glimmer-1.5-Basalt",
+    "model": "Muse-Glimmer-1.5-NVFP4-Basalt",
     "benchmark": "AA-LCR",
     "date": "2026-12-23T13:29:54",
     "run": "gui-20261223-105956-001",
@@ -10543,7 +10543,7 @@
     ]
   },
   {
-    "model": "Qwen3.8-Flash-Next-Quench6K",
+    "model": "Qwen3.8-Flash-Next-NVFP4-Quench6K",
     "benchmark": "BFCL-v4",
     "date": "2026-12-23T22:05:25",
     "run": "gui-20261223-215734-001",
@@ -10586,7 +10586,7 @@
     "model_notes": "Batch size 8."
   },
   {
-    "model": "Qwen3.8-Flash-Next-Quench6K",
+    "model": "Qwen3.8-Flash-Next-NVFP4-Quench6K",
     "benchmark": "IFEval",
     "date": "2026-12-23T22:09:33",
     "run": "gui-20261223-215734-001",
@@ -10618,7 +10618,7 @@
     ]
   },
   {
-    "model": "Qwen3.8-Flash-Next-Quench6K",
+    "model": "Qwen3.8-Flash-Next-NVFP4-Quench6K",
     "benchmark": "MMLU-Pro",
     "date": "2026-12-23T22:24:47",
     "run": "gui-20261223-215734-001",
@@ -10700,7 +10700,7 @@
     ]
   },
   {
-    "model": "Qwen3.8-Flash-Next-Quench6K",
+    "model": "Qwen3.8-Flash-Next-NVFP4-Quench6K",
     "benchmark": "Arena-Hard",
     "date": "2026-12-23T23:06:55",
     "run": "gui-20261223-215734-001",
@@ -10717,7 +10717,7 @@
     ]
   },
   {
-    "model": "Qwen3.8-Flash-Next-Quench6K",
+    "model": "Qwen3.8-Flash-Next-NVFP4-Quench6K",
     "benchmark": "HumanEval+",
     "date": "2026-12-24T00:26:22",
     "run": "gui-20261223-215734-001",
@@ -10734,7 +10734,7 @@
     ]
   },
   {
-    "model": "Qwen3.8-Flash-Next-Quench6K",
+    "model": "Qwen3.8-Flash-Next-NVFP4-Quench6K",
     "benchmark": "MBPP+",
     "date": "2026-12-24T00:29:30",
     "run": "gui-20261223-215734-001",
@@ -10751,7 +10751,7 @@
     ]
   },
   {
-    "model": "Qwen3.8-Flash-Next-Quench6K",
+    "model": "Qwen3.8-Flash-Next-NVFP4-Quench6K",
     "benchmark": "GPQA-Diamond",
     "date": "2026-12-24T00:03:13",
     "run": "gui-20261223-215734-001",
@@ -10768,7 +10768,7 @@
     ]
   },
   {
-    "model": "Qwen3.8-Flash-Next-Quench6K",
+    "model": "Qwen3.8-Flash-Next-NVFP4-Quench6K",
     "benchmark": "AIME 2025",
     "date": "2026-12-24T00:13:53",
     "run": "gui-20261223-215734-001",
@@ -10785,7 +10785,7 @@
     ]
   },
   {
-    "model": "Qwen3.8-Flash-Next-Quench6K",
+    "model": "Qwen3.8-Flash-Next-NVFP4-Quench6K",
     "benchmark": "AIME 2026",
     "date": "2026-12-24T00:24:55",
     "run": "gui-20261223-215734-001",
@@ -10802,7 +10802,7 @@
     ]
   },
   {
-    "model": "Qwen3.8-Flash-Next-Quench6K",
+    "model": "Qwen3.8-Flash-Next-NVFP4-Quench6K",
     "benchmark": "LiveCodeBench v6",
     "date": "2026-12-24T00:45:33",
     "run": "gui-20261223-215734-001",
@@ -10819,7 +10819,7 @@
     ]
   },
   {
-    "model": "Qwen3.8-Flash-Next-Quench6K",
+    "model": "Qwen3.8-Flash-Next-NVFP4-Quench6K",
     "benchmark": "SimpleQA",
     "date": "2026-12-24T01:33:03",
     "run": "gui-20261223-215734-001",
@@ -10846,7 +10846,7 @@
     ]
   },
   {
-    "model": "Qwen3.8-Flash-Next-Quench6K",
+    "model": "Qwen3.8-Flash-Next-NVFP4-Quench6K",
     "benchmark": "AA-LCR",
     "date": "2026-12-24T01:45:11",
     "run": "gui-20261223-215734-001",
