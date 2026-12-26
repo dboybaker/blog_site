@@ -36807,6 +36807,553 @@
           }
         }
       }
+    },
+    {
+      "run_id": "20261226_080105",
+      "created_at": "2026-12-26T16:01:05+00:00",
+      "finished_at": "2026-12-26T16:10:50+00:00",
+      "stop_reason": "complete",
+      "planned_samples": 30,
+      "config": {
+        "max_tokens": 64000,
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "loop_abort": true,
+        "loop_abort_repeats": 10,
+        "concurrency": 64
+      },
+      "models": [
+        "Cascade-3-30B-NVFP4"
+      ],
+      "tests": [
+        {
+          "name": "SmokeWord500-NoVision",
+          "samples": 10,
+          "vision": false
+        },
+        {
+          "name": "PokerWord500-NoVision",
+          "samples": 10,
+          "vision": false
+        },
+        {
+          "name": "HoardWord500-NoVision",
+          "samples": 10,
+          "vision": false
+        }
+      ],
+      "overall": {
+        "n": 30,
+        "ok": 30,
+        "errors": 0,
+        "correct": 7,
+        "format_ok": 8,
+        "word_correct": 7,
+        "truncated": 6,
+        "looped": 11,
+        "loop_aborts": 11,
+        "tokens": {
+          "total": 880786,
+          "avg": 29359.5,
+          "median": 23104.5,
+          "min": 734,
+          "max": 64000,
+          "estimated": 11
+        },
+        "latency_avg": 307.52,
+        "latency_max": 585.619,
+        "thinking_avg": 91484.7
+      },
+      "results": {
+        "Cascade-3-30B-NVFP4": {
+          "overall": {
+            "n": 30,
+            "ok": 30,
+            "errors": 0,
+            "correct": 7,
+            "format_ok": 8,
+            "word_correct": 7,
+            "truncated": 6,
+            "looped": 11,
+            "loop_aborts": 11,
+            "tokens": {
+              "total": 880786,
+              "avg": 29359.5,
+              "median": 23104.5,
+              "min": 734,
+              "max": 64000,
+              "estimated": 11
+            },
+            "latency_avg": 307.52,
+            "latency_max": 585.619,
+            "thinking_avg": 91484.7
+          },
+          "tests": {
+            "SmokeWord500-NoVision": {
+              "n": 10,
+              "ok": 10,
+              "errors": 0,
+              "correct": 4,
+              "format_ok": 4,
+              "word_correct": 4,
+              "truncated": 0,
+              "looped": 5,
+              "loop_aborts": 5,
+              "tokens": {
+                "total": 211068,
+                "avg": 21106.8,
+                "median": 19660,
+                "min": 2353,
+                "max": 43228,
+                "estimated": 5
+              },
+              "latency_avg": 245.08,
+              "latency_max": 431.997,
+              "thinking_avg": 72674.2,
+              "samples": [
+                {
+                  "sample": 0,
+                  "guess": "SMOKE",
+                  "answer": "smoke",
+                  "correct": true,
+                  "format_ok": true,
+                  "tokens": 43228,
+                  "est": false,
+                  "thinking": 142253,
+                  "latency": 431.997,
+                  "status": "stop",
+                  "error": null
+                },
+                {
+                  "sample": 1,
+                  "guess": "SMOKE",
+                  "answer": "smoke",
+                  "correct": true,
+                  "format_ok": true,
+                  "tokens": 26931,
+                  "est": false,
+                  "thinking": 85321,
+                  "latency": 287.667,
+                  "status": "stop",
+                  "error": null
+                },
+                {
+                  "sample": 2,
+                  "guess": "SMOKE",
+                  "answer": "smoke",
+                  "correct": true,
+                  "format_ok": true,
+                  "tokens": 30203,
+                  "est": false,
+                  "thinking": 95544,
+                  "latency": 318.068,
+                  "status": "stop",
+                  "error": null
+                },
+                {
+                  "sample": 3,
+                  "guess": null,
+                  "answer": "smoke",
+                  "correct": false,
+                  "format_ok": false,
+                  "tokens": 15338,
+                  "est": true,
+                  "thinking": 61354,
+                  "latency": 221.497,
+                  "status": "loop-abort",
+                  "error": null
+                },
+                {
+                  "sample": 4,
+                  "guess": null,
+                  "answer": "smoke",
+                  "correct": false,
+                  "format_ok": false,
+                  "tokens": 19758,
+                  "est": true,
+                  "thinking": 79034,
+                  "latency": 268.547,
+                  "status": "loop-abort",
+                  "error": null
+                },
+                {
+                  "sample": 5,
+                  "guess": "SOLVE",
+                  "answer": "smoke",
+                  "correct": false,
+                  "format_ok": false,
+                  "tokens": 13531,
+                  "est": false,
+                  "thinking": 32621,
+                  "latency": 148.511,
+                  "status": "stop",
+                  "error": null
+                },
+                {
+                  "sample": 6,
+                  "guess": "SMOKE",
+                  "answer": "smoke",
+                  "correct": true,
+                  "format_ok": true,
+                  "tokens": 24627,
+                  "est": false,
+                  "thinking": 80801,
+                  "latency": 270.18,
+                  "status": "stop",
+                  "error": null
+                },
+                {
+                  "sample": 7,
+                  "guess": null,
+                  "answer": "smoke",
+                  "correct": false,
+                  "format_ok": false,
+                  "tokens": 15537,
+                  "est": true,
+                  "thinking": 62149,
+                  "latency": 214.982,
+                  "status": "loop-abort",
+                  "error": null
+                },
+                {
+                  "sample": 8,
+                  "guess": null,
+                  "answer": "smoke",
+                  "correct": false,
+                  "format_ok": false,
+                  "tokens": 2353,
+                  "est": true,
+                  "thinking": 9414,
+                  "latency": 36.325,
+                  "status": "loop-abort",
+                  "error": null
+                },
+                {
+                  "sample": 9,
+                  "guess": null,
+                  "answer": "smoke",
+                  "correct": false,
+                  "format_ok": false,
+                  "tokens": 19562,
+                  "est": true,
+                  "thinking": 78251,
+                  "latency": 253.037,
+                  "status": "loop-abort",
+                  "error": null
+                }
+              ]
+            },
+            "PokerWord500-NoVision": {
+              "n": 10,
+              "ok": 10,
+              "errors": 0,
+              "correct": 1,
+              "format_ok": 2,
+              "word_correct": 1,
+              "truncated": 2,
+              "looped": 3,
+              "loop_aborts": 3,
+              "tokens": {
+                "total": 300473,
+                "avg": 30047.3,
+                "median": 25065,
+                "min": 1279,
+                "max": 64000,
+                "estimated": 3
+              },
+              "latency_avg": 315.15,
+              "latency_max": 585.567,
+              "thinking_avg": 89858,
+              "samples": [
+                {
+                  "sample": 0,
+                  "guess": null,
+                  "answer": "poker",
+                  "correct": false,
+                  "format_ok": false,
+                  "tokens": 64000,
+                  "est": false,
+                  "thinking": 191813,
+                  "latency": 585.543,
+                  "status": "token-limit",
+                  "error": null
+                },
+                {
+                  "sample": 1,
+                  "guess": null,
+                  "answer": "poker",
+                  "correct": false,
+                  "format_ok": false,
+                  "tokens": 64000,
+                  "est": false,
+                  "thinking": 172893,
+                  "latency": 585.567,
+                  "status": "token-limit",
+                  "error": null
+                },
+                {
+                  "sample": 2,
+                  "guess": "R",
+                  "answer": "poker",
+                  "correct": false,
+                  "format_ok": false,
+                  "tokens": 15127,
+                  "est": false,
+                  "thinking": 41603,
+                  "latency": 166.54,
+                  "status": "stop",
+                  "error": null
+                },
+                {
+                  "sample": 3,
+                  "guess": null,
+                  "answer": "poker",
+                  "correct": false,
+                  "format_ok": false,
+                  "tokens": 31583,
+                  "est": true,
+                  "thinking": 126333,
+                  "latency": 443.817,
+                  "status": "loop-abort",
+                  "error": null
+                },
+                {
+                  "sample": 4,
+                  "guess": null,
+                  "answer": "poker",
+                  "correct": false,
+                  "format_ok": false,
+                  "tokens": 1279,
+                  "est": true,
+                  "thinking": 5118,
+                  "latency": 19.888,
+                  "status": "loop-abort",
+                  "error": null
+                },
+                {
+                  "sample": 5,
+                  "guess": null,
+                  "answer": "poker",
+                  "correct": false,
+                  "format_ok": false,
+                  "tokens": 18547,
+                  "est": false,
+                  "thinking": 45216,
+                  "latency": 203.233,
+                  "status": "stop",
+                  "error": null
+                },
+                {
+                  "sample": 6,
+                  "guess": "POKER",
+                  "answer": "poker",
+                  "correct": true,
+                  "format_ok": true,
+                  "tokens": 45495,
+                  "est": false,
+                  "thinking": 128822,
+                  "latency": 450.437,
+                  "status": "stop",
+                  "error": null
+                },
+                {
+                  "sample": 7,
+                  "guess": "ROUEN",
+                  "answer": "poker",
+                  "correct": false,
+                  "format_ok": true,
+                  "tokens": 33458,
+                  "est": false,
+                  "thinking": 96589,
+                  "latency": 346.838,
+                  "status": "stop",
+                  "error": null
+                },
+                {
+                  "sample": 8,
+                  "guess": "FORSE",
+                  "answer": "poker",
+                  "correct": false,
+                  "format_ok": false,
+                  "tokens": 11997,
+                  "est": false,
+                  "thinking": 30242,
+                  "latency": 130.873,
+                  "status": "stop",
+                  "error": null
+                },
+                {
+                  "sample": 9,
+                  "guess": null,
+                  "answer": "poker",
+                  "correct": false,
+                  "format_ok": false,
+                  "tokens": 14987,
+                  "est": true,
+                  "thinking": 59951,
+                  "latency": 218.756,
+                  "status": "loop-abort",
+                  "error": null
+                }
+              ]
+            },
+            "HoardWord500-NoVision": {
+              "n": 10,
+              "ok": 10,
+              "errors": 0,
+              "correct": 2,
+              "format_ok": 2,
+              "word_correct": 2,
+              "truncated": 4,
+              "looped": 3,
+              "loop_aborts": 3,
+              "tokens": {
+                "total": 369245,
+                "avg": 36924.5,
+                "median": 37264.5,
+                "min": 734,
+                "max": 64000,
+                "estimated": 3
+              },
+              "latency_avg": 362.34,
+              "latency_max": 585.619,
+              "thinking_avg": 111922,
+              "samples": [
+                {
+                  "sample": 0,
+                  "guess": "HOARD",
+                  "answer": "hoard",
+                  "correct": true,
+                  "format_ok": true,
+                  "tokens": 44924,
+                  "est": false,
+                  "thinking": 135382,
+                  "latency": 446.105,
+                  "status": "stop",
+                  "error": null
+                },
+                {
+                  "sample": 1,
+                  "guess": null,
+                  "answer": "hoard",
+                  "correct": false,
+                  "format_ok": false,
+                  "tokens": 64000,
+                  "est": false,
+                  "thinking": 188973,
+                  "latency": 585.619,
+                  "status": "token-limit",
+                  "error": null
+                },
+                {
+                  "sample": 2,
+                  "guess": null,
+                  "answer": "hoard",
+                  "correct": false,
+                  "format_ok": false,
+                  "tokens": 64000,
+                  "est": false,
+                  "thinking": 187008,
+                  "latency": 585.546,
+                  "status": "token-limit",
+                  "error": null
+                },
+                {
+                  "sample": 3,
+                  "guess": null,
+                  "answer": "hoard",
+                  "correct": false,
+                  "format_ok": false,
+                  "tokens": 21582,
+                  "est": true,
+                  "thinking": 86329,
+                  "latency": 327.169,
+                  "status": "loop-abort",
+                  "error": null
+                },
+                {
+                  "sample": 4,
+                  "guess": "HOARD",
+                  "answer": "hoard",
+                  "correct": true,
+                  "format_ok": true,
+                  "tokens": 29605,
+                  "est": false,
+                  "thinking": 90461,
+                  "latency": 312.527,
+                  "status": "stop",
+                  "error": null
+                },
+                {
+                  "sample": 5,
+                  "guess": null,
+                  "answer": "hoard",
+                  "correct": false,
+                  "format_ok": false,
+                  "tokens": 64000,
+                  "est": false,
+                  "thinking": 184691,
+                  "latency": 585.603,
+                  "status": "token-limit",
+                  "error": null
+                },
+                {
+                  "sample": 6,
+                  "guess": null,
+                  "answer": "hoard",
+                  "correct": false,
+                  "format_ok": false,
+                  "tokens": 734,
+                  "est": true,
+                  "thinking": 2938,
+                  "latency": 11.347,
+                  "status": "loop-abort",
+                  "error": null
+                },
+                {
+                  "sample": 7,
+                  "guess": null,
+                  "answer": "hoard",
+                  "correct": false,
+                  "format_ok": false,
+                  "tokens": 834,
+                  "est": true,
+                  "thinking": 3338,
+                  "latency": 12.693,
+                  "status": "loop-abort",
+                  "error": null
+                },
+                {
+                  "sample": 8,
+                  "guess": null,
+                  "answer": "hoard",
+                  "correct": false,
+                  "format_ok": false,
+                  "tokens": 64000,
+                  "est": false,
+                  "thinking": 199687,
+                  "latency": 585.559,
+                  "status": "token-limit",
+                  "error": null
+                },
+                {
+                  "sample": 9,
+                  "guess": "GROVE",
+                  "answer": "hoard",
+                  "correct": false,
+                  "format_ok": false,
+                  "tokens": 15566,
+                  "est": false,
+                  "thinking": 40413,
+                  "latency": 171.196,
+                  "status": "stop",
+                  "error": null
+                }
+              ]
+            }
+          }
+        }
+      }
     }
   ]
 }

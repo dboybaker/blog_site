@@ -1,5 +1,325 @@
 [
   {
+    "model": "Cascade-3-30B-NVFP4",
+    "benchmark": "BFCL-v4",
+    "date": "2026-12-26T07:05:14",
+    "run": "gui-20261226-065942-001",
+    "notes": "",
+    "score": 0.5933,
+    "samples": 300,
+    "latency": 5.762,
+    "subsets": [
+      {
+        "name": "irrelevance",
+        "score": 0.88,
+        "samples": 50
+      },
+      {
+        "name": "live_multiple",
+        "score": 0.66,
+        "samples": 50
+      },
+      {
+        "name": "multi_turn_base",
+        "score": 0.32,
+        "samples": 50
+      },
+      {
+        "name": "multiple",
+        "score": 0.56,
+        "samples": 50
+      },
+      {
+        "name": "parallel",
+        "score": 0.54,
+        "samples": 50
+      },
+      {
+        "name": "simple_python",
+        "score": 0.6,
+        "samples": 50
+      }
+    ],
+    "batch_size": 64
+  },
+  {
+    "model": "Cascade-3-30B-NVFP4",
+    "benchmark": "IFEval",
+    "date": "2026-12-26T07:06:58",
+    "run": "gui-20261226-065942-001",
+    "notes": "",
+    "score": 0.612,
+    "samples": 250,
+    "latency": 7.44,
+    "subsets": [
+      {
+        "name": "prompt_level_strict",
+        "score": 0.612,
+        "samples": 250
+      },
+      {
+        "name": "inst_level_strict",
+        "score": 0.712,
+        "samples": 250
+      },
+      {
+        "name": "prompt_level_loose",
+        "score": 0.656,
+        "samples": 250
+      },
+      {
+        "name": "inst_level_loose",
+        "score": 0.7427,
+        "samples": 250
+      }
+    ]
+  },
+  {
+    "model": "Cascade-3-30B-NVFP4",
+    "benchmark": "MMLU-Pro",
+    "date": "2026-12-26T07:12:27",
+    "run": "gui-20261226-065942-001",
+    "notes": "",
+    "score": 0.6833,
+    "samples": 420,
+    "latency": 38.832,
+    "subsets": [
+      {
+        "name": "computer science",
+        "score": 0.9333,
+        "samples": 30
+      },
+      {
+        "name": "math",
+        "score": 0.9333,
+        "samples": 30
+      },
+      {
+        "name": "chemistry",
+        "score": 0.8,
+        "samples": 30
+      },
+      {
+        "name": "engineering",
+        "score": 0.7333,
+        "samples": 30
+      },
+      {
+        "name": "law",
+        "score": 0.4667,
+        "samples": 30
+      },
+      {
+        "name": "biology",
+        "score": 0.7333,
+        "samples": 30
+      },
+      {
+        "name": "health",
+        "score": 0.7,
+        "samples": 30
+      },
+      {
+        "name": "physics",
+        "score": 0.9667,
+        "samples": 30
+      },
+      {
+        "name": "business",
+        "score": 0.6667,
+        "samples": 30
+      },
+      {
+        "name": "philosophy",
+        "score": 0.6333,
+        "samples": 30
+      },
+      {
+        "name": "economics",
+        "score": 0.7333,
+        "samples": 30
+      },
+      {
+        "name": "other",
+        "score": 0.4,
+        "samples": 30
+      },
+      {
+        "name": "psychology",
+        "score": 0.5667,
+        "samples": 30
+      },
+      {
+        "name": "history",
+        "score": 0.3,
+        "samples": 30
+      }
+    ]
+  },
+  {
+    "model": "Cascade-3-30B-NVFP4",
+    "benchmark": "Arena-Hard",
+    "date": "2026-12-26T07:18:20",
+    "run": "gui-20261226-065942-001",
+    "notes": "Deepseek-V4-Flash-0731 Judged",
+    "score": 0.75,
+    "samples": 75,
+    "latency": null,
+    "subsets": [
+      {
+        "name": "winrate",
+        "score": 0.75,
+        "samples": 75
+      }
+    ]
+  },
+  {
+    "model": "Cascade-3-30B-NVFP4",
+    "benchmark": "HumanEval+",
+    "date": "2026-12-26T07:32:50",
+    "run": "gui-20261226-065942-001",
+    "notes": "",
+    "score": 0.8049,
+    "samples": 164,
+    "latency": 3.443,
+    "subsets": [
+      {
+        "name": "pass@1",
+        "score": 0.8049,
+        "samples": 164
+      }
+    ]
+  },
+  {
+    "model": "Cascade-3-30B-NVFP4",
+    "benchmark": "MBPP+",
+    "date": "2026-12-26T07:33:50",
+    "run": "gui-20261226-065942-001",
+    "notes": "",
+    "score": 0.4286,
+    "samples": 378,
+    "latency": 7.411,
+    "subsets": [
+      {
+        "name": "pass@1",
+        "score": 0.4286,
+        "samples": 378
+      }
+    ]
+  },
+  {
+    "model": "Cascade-3-30B-NVFP4",
+    "benchmark": "GPQA-Diamond",
+    "date": "2026-12-26T07:26:30",
+    "run": "gui-20261226-065942-001",
+    "notes": "",
+    "score": 0.6414,
+    "samples": 198,
+    "latency": 130.402,
+    "subsets": [
+      {
+        "name": "acc",
+        "score": 0.6414,
+        "samples": 198
+      }
+    ]
+  },
+  {
+    "model": "Cascade-3-30B-NVFP4",
+    "benchmark": "AIME 2025",
+    "date": "2026-12-26T07:29:27",
+    "run": "gui-20261226-065942-001",
+    "notes": "",
+    "score": 0.5,
+    "samples": 30,
+    "latency": 129.545,
+    "subsets": [
+      {
+        "name": "acc",
+        "score": 0.5,
+        "samples": 30
+      }
+    ]
+  },
+  {
+    "model": "Cascade-3-30B-NVFP4",
+    "benchmark": "AIME 2026",
+    "date": "2026-12-26T07:32:24",
+    "run": "gui-20261226-065942-001",
+    "notes": "",
+    "score": 0.5333,
+    "samples": 30,
+    "latency": 130.882,
+    "subsets": [
+      {
+        "name": "acc",
+        "score": 0.5333,
+        "samples": 30
+      }
+    ]
+  },
+  {
+    "model": "Cascade-3-30B-NVFP4",
+    "benchmark": "LiveCodeBench v6",
+    "date": "2026-12-26T07:38:22",
+    "run": "gui-20261226-065942-001",
+    "notes": "",
+    "score": 0.57,
+    "samples": 100,
+    "latency": 115.1,
+    "subsets": [
+      {
+        "name": "release_v6",
+        "score": 0.57,
+        "samples": 100
+      }
+    ]
+  },
+  {
+    "model": "Cascade-3-30B-NVFP4",
+    "benchmark": "SimpleQA",
+    "date": "2026-12-26T07:44:34",
+    "run": "gui-20261226-065942-001",
+    "notes": "",
+    "score": 0.056,
+    "samples": 250,
+    "latency": 72.156,
+    "subsets": [
+      {
+        "name": "is_correct",
+        "score": 0.056,
+        "samples": 250
+      },
+      {
+        "name": "is_incorrect",
+        "score": 0.772,
+        "samples": 250
+      },
+      {
+        "name": "is_not_attempted",
+        "score": 0.172,
+        "samples": 250
+      }
+    ]
+  },
+  {
+    "model": "Cascade-3-30B-NVFP4",
+    "benchmark": "AA-LCR",
+    "date": "2026-12-26T08:01:04",
+    "run": "gui-20261226-065942-001",
+    "notes": "",
+    "score": 0.54,
+    "samples": 50,
+    "latency": 36.559,
+    "subsets": [
+      {
+        "name": "acc",
+        "score": 0.54,
+        "samples": 50
+      }
+    ]
+  },
+  {
     "model": "GLM-5.3-Flash-Maya-M",
     "benchmark": "BFCL-v4",
     "date": "2026-12-15T15:42:41",
@@ -40,7 +360,8 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 8 (reasoning benches 4)."
+    "batch_size": 8,
+    "reasoning_batch_size": 4
   },
   {
     "model": "GLM-5.3-Flash-Maya-M",
@@ -360,7 +681,8 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 8. Context capped at 32k, the model's maximum, and no reasoning support: thinking is off for every bench."
+    "batch_size": 8,
+    "model_notes": "Context capped at 32k, the model's maximum, and no reasoning support: thinking is off for every bench."
   },
   {
     "model": "Gemma3-1B-Q4_0",
@@ -663,7 +985,8 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 8 (reasoning benches 4)."
+    "batch_size": 8,
+    "reasoning_batch_size": 4
   },
   {
     "model": "Gemma4-12B-Q4",
@@ -983,7 +1306,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 12."
+    "batch_size": 12
   },
   {
     "model": "Gemma4-26B-BF16",
@@ -1303,7 +1626,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 8."
+    "batch_size": 8
   },
   {
     "model": "Gemma4-26B-NVFP4",
@@ -1623,7 +1946,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 4."
+    "batch_size": 4
   },
   {
     "model": "Gemma4-31B-Q8",
@@ -1943,7 +2266,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 8."
+    "batch_size": 8
   },
   {
     "model": "Gemma4-31B-it-QAT-UD-Q4_K_XL",
@@ -2263,7 +2586,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 16."
+    "batch_size": 16
   },
   {
     "model": "Gemma4-E2B-it-Q4_0",
@@ -2583,7 +2906,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 16."
+    "batch_size": 16
   },
   {
     "model": "Gemma4-E4B-it-Q4_0",
@@ -2903,7 +3226,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 4."
+    "batch_size": 4
   },
   {
     "model": "Hy4-Flash-NVFP4-Basalt",
@@ -3223,7 +3546,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 3."
+    "batch_size": 3
   },
   {
     "model": "Hy4-Flash-NVFP4-Quench6K",
@@ -3543,7 +3866,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 5."
+    "batch_size": 5
   },
   {
     "model": "Inkling-2-Mini-NVFP4",
@@ -3863,7 +4186,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 64."
+    "batch_size": 64
   },
   {
     "model": "LFM2.5-2.6B",
@@ -4183,7 +4506,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 64."
+    "batch_size": 64
   },
   {
     "model": "LFM2.5-8B-A1B",
@@ -4503,7 +4826,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 64."
+    "batch_size": 64
   },
   {
     "model": "Ling-3.0-tiny",
@@ -4823,7 +5146,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 16."
+    "batch_size": 16
   },
   {
     "model": "Ling-3.0-tiny-Q4_K_M",
@@ -5143,7 +5466,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 32."
+    "batch_size": 32
   },
   {
     "model": "MiniCPM5-15B-A2.5B",
@@ -5463,7 +5786,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 32."
+    "batch_size": 32
   },
   {
     "model": "MiniCPM5-2B",
@@ -5783,7 +6106,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 4."
+    "batch_size": 4
   },
   {
     "model": "Mistral-5-Nano-MXFP4-Basalt",
@@ -6103,7 +6426,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 4."
+    "batch_size": 4
   },
   {
     "model": "Mistral-5-Nano-MXFP4-Quench6K",
@@ -6423,7 +6746,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 32."
+    "batch_size": 32
   },
   {
     "model": "Muse-Glimmer-1.5-BF16",
@@ -6743,7 +7066,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 4."
+    "batch_size": 4
   },
   {
     "model": "Muse-Glimmer-1.5-NVFP4-Basalt",
@@ -7063,7 +7386,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 8."
+    "batch_size": 8
   },
   {
     "model": "Muse-Glimmer-30B-UD-Q8_K_XL",
@@ -7383,7 +7706,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 16."
+    "batch_size": 16
   },
   {
     "model": "Nanbeige4.2-3B-Q4_K_M",
@@ -7703,7 +8026,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 2."
+    "batch_size": 2
   },
   {
     "model": "Nanbeige4.2-3B-Q8",
@@ -8023,7 +8346,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 5."
+    "batch_size": 5
   },
   {
     "model": "Qwen3.5-122B-A10B-Q4_K_M",
@@ -8343,7 +8666,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 8."
+    "batch_size": 8
   },
   {
     "model": "Qwen3.6-27B-INT4",
@@ -8663,7 +8986,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 6."
+    "batch_size": 6
   },
   {
     "model": "Qwen3.6-27B-Q8_0",
@@ -8983,7 +9306,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 7."
+    "batch_size": 7
   },
   {
     "model": "Qwen3.6-35B-A3B-UD-Q6_K_XL",
@@ -9303,7 +9626,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 16."
+    "batch_size": 16
   },
   {
     "model": "Qwen3.8-27B-FP8",
@@ -9623,7 +9946,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 8."
+    "batch_size": 8
   },
   {
     "model": "Qwen3.8-27B-NVFP4",
@@ -9943,7 +10266,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 8."
+    "batch_size": 8
   },
   {
     "model": "Qwen3.8-27B-Q8",
@@ -10263,7 +10586,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 32."
+    "batch_size": 32
   },
   {
     "model": "Qwen3.8-9B-Distill",
@@ -10583,7 +10906,8 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 8 (reasoning benches 4)."
+    "batch_size": 8,
+    "reasoning_batch_size": 4
   },
   {
     "model": "Qwen3.8-Flash-Next-NVFP4",
@@ -10903,7 +11227,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 8."
+    "batch_size": 8
   },
   {
     "model": "Qwen3.8-Flash-Next-NVFP4-Quench6K",
@@ -11223,7 +11547,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 3."
+    "batch_size": 3
   },
   {
     "model": "Qwen3.8-Flash-Next-UD-Q4_K_XL",
@@ -11543,7 +11867,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 16."
+    "batch_size": 16
   },
   {
     "model": "Qwen4-35B-NVFP4",
@@ -11863,7 +12187,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 4."
+    "batch_size": 4
   },
   {
     "model": "Qwen4-35B-NVFP4-Quench6K",
@@ -12183,7 +12507,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 64."
+    "batch_size": 64
   },
   {
     "model": "Spark-X2.5-1.7B",
@@ -12503,7 +12827,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 64."
+    "batch_size": 64
   },
   {
     "model": "Spark-X2.5-4B",
@@ -12823,7 +13147,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 4."
+    "batch_size": 4
   },
   {
     "model": "Spark-X2.6-4B-Q8",
@@ -13143,7 +13467,7 @@
         "samples": 50
       }
     ],
-    "model_notes": "Batch size 3."
+    "batch_size": 3
   },
   {
     "model": "Swift-1.5-Qwen3.8-Flash-Next-NVFP4",

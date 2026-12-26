@@ -452,11 +452,17 @@
         return header + (agg.samples || []).map(sampleRow).join("");
       })
       .join("");
+    // Run note: concurrency only — it is what makes Word500 latencies
+    // comparable. temp (1.0), top_p (0.95), loop_abort (10) and stop_reason
+    // (complete) are identical on every published run, and the timestamps
+    // duplicate the run_id. A lower max_tokens is called out only when it
+    // actually bound (overall.truncated > 0); a cap that was never reached
+    // (e.g. Gemma3-1B at 24,576, answering in ~4 tokens) says nothing.
+    const capBound = cfg.max_tokens !== 64000 && (res.overall?.truncated || 0) > 0;
+    const runNote = `${esc(run.run_id)} · concurrency ${cfg.concurrency ?? "—"}` +
+      (capBound ? ` · max_tokens ${cfg.max_tokens}` : "");
     modalBody.innerHTML =
-      `<div class="bench-model-notes-box"><strong>Run</strong><p>` +
-      `${esc(run.run_id)} · ${esc(run.created_at || "")} → ${esc(run.finished_at || "")} · ` +
-      `max_tokens ${cfg.max_tokens}, temp ${cfg.temperature}, top_p ${cfg.top_p}, concurrency ${cfg.concurrency}` +
-      `</p></div>` +
+      `<div class="bench-model-notes-box"><strong>Run</strong><p>${runNote}</p></div>` +
       `<div class="bm-modal-scroll"><table class="bench-detail-table w500-detail-table">
          <thead><tr><th>#</th><th>Guess</th><th>Answer</th><th>Correct</th><th>Tokens</th><th>Thinking chars</th><th>Latency (s)</th><th>Status</th></tr></thead>
          <tbody>${perTestRows}</tbody></table></div>`;

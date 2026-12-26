@@ -570,12 +570,62 @@
     if (!d) return "—";
     return new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   }
+  // ─── Modal bar chart ──────────────────────────────────────────────────
+  // One bar per benchmark against the fleet best (white tick), with this
+  // model's score and its competition rank ("1224": ties share a rank).
+  // Overall/ranks use ALL benches, not the table's shown() filter, so the
+  // chart is stable whatever presets the reader has on.
+  function ordinal(n) {
+    const tens = n % 100;
+    if (tens >= 11 && tens <= 13) return `${n}th`;
+    return n + (["th", "st", "nd", "rd"][n % 10] || "th");
+  }
+  function rankOf(value, values) {
+    return values.filter((v) => v > value).length + 1;
+  }
+  function chartOverall(m) {
+    const vals = BENCHES.map((b) => scoreOf(m, b.id)).filter((v) => v != null);
+    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+  }
+  function chartHtml(model) {
+    const mine = chartOverall(model);
+    let head = "";
+    if (mine != null) {
+      const all = modelNames.map(chartOverall).filter((v) => v != null);
+      head = `<p class="mc-head"><strong>${fmt100(mine * 100)}</strong> overall, ${ordinal(rankOf(mine, all))} of ${all.length} models</p>`;
+    }
+    const rows = BENCHES.map((b) => {
+      const v = scoreOf(model, b.id);
+      const all = modelNames.map((m) => scoreOf(m, b.id)).filter((x) => x != null);
+      const best = all.length ? Math.max(...all) : null;
+      const rank = v == null ? null : rankOf(v, all);
+      const holders = best == null ? [] : modelNames.filter((m) => scoreOf(m, b.id) === best);
+      const bar = v == null ? "" : `<span class="mc-bar" style="width: ${v * 100}%"></span>`;
+      const tick = best == null ? "" : `<span class="mc-best" style="left: max(2px, ${best * 100}%)"></span>`;
+      return `<li class="mc-row"${best == null ? "" : ` title="Best: ${fmtScore(best)}, ${esc(holders.join(", "))}"`}>` +
+        `<span class="mc-label">${esc(b.id)}</span>` +
+        `<span class="mc-track" aria-hidden="true">${bar}${tick}</span>` +
+        `<span class="mc-score">${fmtScore(v)}</span>` +
+        `<span class="mc-rank${rank === 1 ? " is-first" : ""}">${rank ? ordinal(rank) : ""}</span>` +
+        (best == null ? "" : `<span class="mc-sr">${v == null ? "Not run. " : ""}Best of any model: ${fmtScore(best)}</span>`) +
+        `</li>`;
+    }).join("");
+    return `<section class="model-chart" aria-label="${esc(model)} benchmark scores">${head}` +
+      `<ol class="mc-list" role="list">${rows}</ol>` +
+      `<p class="mc-key"><span><i></i>This model</span><span><i class="tick"></i>Best of any model</span><span>Right column: rank</span></p></section>`;
+  }
+
   function showModelDetail(model) {
     const row = pivot[model];
     if (!row) return;
     const entries = BENCHES.filter((b) => row[b.id]).map((b) => row[b.id]);
     if (!entries.length) return;
     const first = entries.find((e) => e.model_notes) || entries[0];
+    const batchEntry = entries.find((e) => e.batch_size != null);
+    const batchHtml = batchEntry
+      ? `<p class="bench-batch-note">Batch size ${batchEntry.batch_size}` +
+        `${batchEntry.reasoning_batch_size != null ? ` (reasoning benches ${batchEntry.reasoning_batch_size})` : ""}.</p>`
+      : "";
     modalTitle.textContent = model;
     const rowsHtml = entries
       .map((r) => {
@@ -598,7 +648,10 @@
       .join("");
     modalBody.innerHTML =
       (first.model_notes ? `<div class="bench-model-notes-box"><strong>Model Notes</strong><p>${esc(first.model_notes)}</p></div>` : "") +
-      `<div class="bm-modal-scroll"><table class="bench-detail-table"><thead><tr><th>Benchmark</th><th>Score</th><th>Samples</th><th>Avg time</th><th>Date</th><th>Notes</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+      chartHtml(model) +
+      `<details class="bench-detail-details"><summary class="bench-detail-summary"><span class="bench-detail-chevron" aria-hidden="true">▸</span> Details — samples, avg time, dates &amp; subsets</summary>` +
+      batchHtml +
+      `<div class="bm-modal-scroll"><table class="bench-detail-table"><thead><tr><th>Benchmark</th><th>Score</th><th>Samples</th><th>Avg time</th><th>Date</th><th>Notes</th></tr></thead><tbody>${rowsHtml}</tbody></table></div></details>`;
     modal.classList.remove("hidden");
     modalBody.querySelectorAll(".bench-subset-toggle").forEach((btn) => {
       btn.addEventListener("click", () => {
