@@ -1,439 +1,455 @@
 /**
- * Benchmarks Page — Word500 tab (Dec 2026 redesign)
+ * Benchmarks Page — Word500 tab (redesign, Dec 2026)
  *
- * Word500 is a 6-board puzzle benchmark (10 samples/board). Each model
- * contributes its NEWEST run only (merged at load time, one row per model).
- * Vision boards are image-based; the three NoVision boards are text-only
- * variants, so a NoVision-only model shows dashes for the vision boards.
+ * Six-board puzzle benchmark (10 attempts/board). Desktop: matrix of
+ * 10-block attempt strips; phones: ranked cards. Ranking only ever
+ * compares like with like: in the All-boards view, text-only models are
+ * hidden behind "Ran both image and text" and, when shown, listed below
+ * the ranked models without a rank. Compare totals use only the boards
+ * every compared model ran.
  *
- * Data: assets/data/word500.json (tools/ingest_benchmark_rerun.py;
- * schema word500-run/1). "Correct" is a word-level score, NOT derived
- * from per-sample correctness.
+ * Data: assets/data/word500.json. Each model contributes its NEWEST run
+ * only. "Solved" is word_correct; "wrong" is worked out as 10 minus
+ * solved, loop aborts and truncations.
  */
 (async function () {
   "use strict";
+  const { esc, fmtTok, fmt100, heat, mean, bestOf, togglePin, pinnedModels, slotColor, watchPhone } = window.BenchUI;
 
   const scriptTag = document.currentScript;
-  const w500Url = scriptTag.dataset.word500Url || "/benchmarks/word500.json";
-  const rawData = await fetch(w500Url).then((r) => r.json());
-
-  // Newest run per model (runs sorted newest-first by run_id).
-  const sortedRuns = [...rawData.runs].sort((a, b) => (a.run_id < b.run_id ? 1 : -1));
+  const w500Url = scriptTag.dataset.word500Url || "/data/word500.json";
+  let rawData;
+  try {
+    rawData = await fetch(w500Url).then((r) => r.json());
+  } catch (e) {
+    document.getElementById("w500Ranking").innerHTML = '<p class="bm-empty">Could not load Word500 data.</p>';
+    return;
+  }
+  // Newest run per model (run_ids sort lexicographically).
+  const sortedRuns = [...rawData.runs].sort((a, b) => b.run_id.localeCompare(a.run_id));
   const models = {};
-  sortedRuns.forEach((run) => {
-    run.models.forEach((model) => {
-      if (!models[model]) models[model] = { run, results: run.results[model] };
-    });
-  });
+  sortedRuns.forEach((run) => run.models.forEach((m) => { if (!models[m]) models[m] = { run, res: run.results[m] }; }));
   const modelNames = Object.keys(models).sort();
-  const MAX_COMPARE = 4;
-  const TEST_STATE_KEY = "word500.active-tests.v2";
-
-  const testDefs = sortedRuns[0].tests.map((t) => {
-    // Short display names: Smoke / Poker / Hoard, NoVision as -NV.
-    const base = t.name.replace(/-NoVision$/, "").replace(/Word500$/, "");
-    return { name: t.name, vision: t.vision, label: t.vision ? base : base + "-NV" };
-  });
-  const TEST_GROUPS = [
-    { id: "vision", label: "Vision", tests: testDefs.filter((t) => t.vision) },
-    { id: "novision", label: "No Vision", tests: testDefs.filter((t) => !t.vision) },
-  ];
+  const testDefs = sortedRuns[0].tests.map((t) => ({
+    name: t.name,
+    kind: t.vision ? "image" : "text",
+    word: t.name.replace(/-NoVision$/, "").replace(/Word500$/, ""),
+  }));
+  const testsOfKind = (kind) => testDefs.filter((t) => t.kind === kind);
 
   const $ = (s) => document.querySelector(s);
-  const thead = $("#w500TableHead");
-  const tbody = $("#w500TableBody");
-  const filterBox = $("#w500TestFilter");
-  const modelInput = $("#w500ModelFilter");
-  const completeOnlyInput = $("#w500CompleteOnly");
-  const sortMetricSel = $("#w500SortMetric");
-  const compareBtn = $("#w500CompareBtn");
-  const backBtn = $("#w500BackBtn");
-  const tableView = $("#w500TableView");
-  const compareView = $("#w500CompareView");
-  const noResults = $("#w500NoResults");
-  const runMetaEl = $("#w500RunMeta");
+  const panel = $("#benchPanel-word500");
+  const searchInput = $("#w500Search");
+  const sortSelect = $("#w500Sort");
+  const boardsSeg = $("#w500BoardsSeg");
+  const bothWrap = $("#w500BothWrap");
+  const bothInput = $("#w500Both");
+  const rankingEl = $("#w500Ranking");
+  const compareEl = $("#w500Compare");
+  const compareKeys = $("#w500CompareKeys");
+  const hotEl = $("#w500Hot");
+  const cmpTabsEl = $("#w500CmpTabs");
+  const colChartEl = $("#w500ColChart");
+  const rowChartEl = $("#w500RowChart");
+  const cmpHead = $("#w500CmpHead");
+  const cmpBody = $("#w500CmpBody");
+  const cmpNote = $("#w500CmpNote");
+  const pinBar = $("#w500PinBar");
+  const pinBarText = $("#w500PinBarText");
+
+  // ─── State (v3 keys; validated on restore) ───────────────────────────
+  let isPhone = false;
+  let boards = "all"; // all | image | text
+  let both = true;
+  let wsort = "ok"; // ok | tok | loop | cut
+  let q = "";
+  let showAll = false;
+  let open = "";
+  let pins = ["", "", ""];
+  let hot = null;
+  let cmpView = "chart";
+  if (["all", "image", "text"].includes(window.BenchState.read("word500.boards.v3"))) boards = window.BenchState.read("word500.boards.v3");
+  if (typeof window.BenchState.read("word500.both.v3") === "boolean") both = window.BenchState.read("word500.both.v3");
+  if (["ok", "tok", "loop", "cut"].includes(window.BenchState.read("word500.sort.v3"))) wsort = window.BenchState.read("word500.sort.v3");
+  if (typeof window.BenchState.read("word500.q.v3") === "string") {
+    q = window.BenchState.read("word500.q.v3");
+    searchInput.value = q;
+  }
+  const kinds = () => (boards === "all" ? ["image", "text"] : [boards]);
+  const shownTests = () => kinds().flatMap((k) => testsOfKind(k));
+  const testAgg = (m, name) => models[m]?.res?.tests?.[name] || null;
+  const hasImage = (m) => testsOfKind("image").some((t) => testAgg(m, t.name));
+  function aggFor(m, ks) {
+    const parts = (ks || kinds()).flatMap((k) => testsOfKind(k).map((t) => testAgg(m, t.name)).filter(Boolean));
+    const n = parts.reduce((s, a) => s + a.n, 0);
+    if (!n) return { n: 0, ok: 0, loop: 0, cut: 0, tok: null, est: false };
+    return {
+      n,
+      ok: parts.reduce((s, a) => s + a.word_correct, 0),
+      loop: parts.reduce((s, a) => s + (a.loop_aborts || 0), 0),
+      cut: parts.reduce((s, a) => s + (a.truncated || 0), 0),
+      tok: parts.reduce((s, a) => s + a.tokens.avg * a.n, 0) / n,
+      est: parts.some((a) => (a.tokens.estimated || 0) > 0),
+    };
+  }
+  const tokLabel = (avg, est) => (avg == null ? "–" : (est ? "≈" : "") + fmtTok(avg));
+  function persist() {
+    window.BenchState.write("word500.boards.v3", boards);
+    window.BenchState.write("word500.both.v3", both);
+    window.BenchState.write("word500.sort.v3", wsort);
+    window.BenchState.write("word500.q.v3", q);
+  }
+  function paramsOf(m) { return typeof ModelSize !== "undefined" ? ModelSize.sizeOf(m) : null; }
+  function paramsLabel(m) {
+    const p = paramsOf(m);
+    return p == null ? "" : `<span class="bm-params">${esc(ModelSize.format(p))}</span>`;
+  }
+  function pinInfo(m) {
+    const pinned = pins.includes(m);
+    const full = !pinned && !pins.includes("");
+    return {
+      pinned,
+      disabled: full,
+      label: full ? `Three models picked. Remove one to add ${m}` : pinned ? `Remove ${m}` : `Compare ${m}`,
+      text: full ? "Three picked already" : pinned ? "Remove from comparison" : "Add to comparison",
+    };
+  }
+  function doPin(m) { pins = togglePin(pins, m); renderCompare(); renderRanking(); updatePinBar(); }
+
+  // ─── Controls ────────────────────────────────────────────────────────
+  function syncSeg(segEl, value) {
+    segEl.querySelectorAll("button").forEach((b) => {
+      const active = b.dataset.value === value;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
+  }
+  function renderControls() {
+    syncSeg(boardsSeg, boards);
+    bothWrap.classList.toggle("hidden", boards !== "all");
+    bothInput.checked = both;
+    sortSelect.value = wsort;
+  }
+  function setBoards(next) {
+    boards = next;
+    persist();
+    renderControls();
+    renderRanking();
+    renderCompare();
+  }
+
+  // ─── Ranking data ────────────────────────────────────────────────────
+  const partial = (m) => boards === "all" && !hasImage(m);
+  const sortKey = {
+    ok: (a) => -a.ok / a.n,
+    tok: (a) => a.tok,
+    loop: (a) => a.loop / a.n,
+    cut: (a) => a.cut / a.n,
+  };
+  function rankedList() {
+    const list = modelNames
+      .filter((m) => aggFor(m).n > 0 && !(both && partial(m)))
+      .sort((a, b) => {
+        if (partial(a) !== partial(b)) return partial(a) ? 1 : -1;
+        const x = aggFor(a);
+        const y = aggFor(b);
+        return (
+          sortKey[wsort](x) - sortKey[wsort](y) ||
+          y.ok / y.n - x.ok / x.n || // tie-break: solved share, then fewer tokens
+          x.tok - y.tok ||
+          a.localeCompare(b)
+        );
+      })
+      .map((m, i) => ({ m, rank: partial(m) ? "–" : i + 1 }));
+    return list;
+  }
+  // 10 blocks per board, grouped by result: solved, looped, cut off, wrong.
+  function boardSquares(a) {
+    const out = [];
+    const push = (n, bg, line) => { for (let i = 0; i < n; i++) out.push({ bg, line }); };
+    push(a.word_correct, "#a48cff", "#a48cff");
+    push(a.loop_aborts || 0, "#f0762b", "#f0762b");
+    push(a.truncated || 0, "#ffd45c", "#ffd45c");
+    push(Math.max(0, a.n - a.word_correct - (a.loop_aborts || 0) - (a.truncated || 0)), "transparent", "#5d5c70");
+    return out;
+  }
+  function boardLabel(t, a) {
+    const name = `${t.word}, ${t.kind}`;
+    return a
+      ? `${name}: ${a.word_correct} of ${a.n} solved, ${a.loop_aborts || 0} looped, ${a.truncated || 0} ran out of tokens`
+      : `${name}: not run`;
+  }
+  function stackHtml(a) {
+    const seg = (n, color) =>
+      n ? `<span style="width:${(n / a.n) * 100}%;background:${color}"></span>` : "";
+    return `<div class="bm-stack" aria-hidden="true">${seg(a.ok, "#a48cff")}${seg(a.loop, "#f0762b")}${seg(a.cut, "#ffd45c")}</div>`;
+  }
+
+
+  // ─── Ranking: desktop table ──────────────────────────────────────────
+  function renderTable(rows) {
+    const tests = shownTests();
+    const head =
+      `<tr><th scope="col" class="bm-rank-th">#</th><th scope="col" class="bm-model-th">Model</th>` +
+      `<th scope="col">Solved</th><th scope="col" class="bm-tok-th">Avg tokens</th>` +
+      tests.map((t) => `<th scope="col">${esc(t.word)}<span class="bm-board-kind">as ${t.kind}</span></th>`).join("") +
+      `<th scope="col" class="bm-pin-th"><span class="bm-sr">Compare</span></th></tr>`;
+    const body = rows
+      .map(({ m, rank }) => {
+        const a = aggFor(m);
+        const info = pinInfo(m);
+        const boardCells = tests
+          .map((t) => {
+            const agg = testAgg(m, t.name);
+            if (!agg) return `<td class="bm-board"><span class="bm-board-note">no vision</span></td>`;
+            const sq = boardSquares(agg)
+              .map((s) => `<span class="bm-sq" style="background:${s.bg};border-color:${s.line}"></span>`)
+              .join("");
+            return `<td class="bm-board"><span class="bm-sq-row" role="img" aria-label="${esc(boardLabel(t, agg))}" title="${esc(boardLabel(t, agg))}">${sq}</span>
+              <span class="bm-board-note">${tokLabel(agg.tokens.avg, (agg.tokens.estimated || 0) > 0)}</span></td>`;
+          })
+          .join("");
+        return `<tr data-model="${esc(m)}">
+          <td class="bm-rank">${rank}</td>
+          <th scope="row" class="bm-model"><button type="button" class="bm-model-btn" data-action="details" data-model="${esc(m)}">${esc(m)}</button> ${paramsLabel(m)}</th>
+          <td class="bm-solved"><span class="bm-solved-top"><span class="bm-solved-pct">${Math.round((a.ok / a.n) * 100)}%</span><span class="bm-solved-of">${a.ok} of ${a.n}</span></span>${stackHtml(a)}</td>
+          <td class="bm-tok">${tokLabel(a.tok, a.est)}</td>
+          ${boardCells}
+          <td class="bm-pin"><button type="button" data-action="pin" data-model="${esc(m)}" aria-pressed="${info.pinned}"${info.disabled ? " disabled" : ""} aria-label="${esc(info.label)}" title="${esc(info.label)}">${info.pinned ? "✓" : "+"}</button></td>
+        </tr>`;
+      })
+      .join("");
+    return `<table class="bm-table bm-table-word"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+  }
+
+  // ─── Ranking: phone cards ────────────────────────────────────────────
+  function renderCards(rows) {
+    return rows
+      .map(({ m, rank }) => {
+        const a = aggFor(m);
+        const expanded = open === m;
+        const info = pinInfo(m);
+        const boardsHtml = shownTests()
+          .map((t) => {
+            const agg = testAgg(m, t.name);
+            if (!agg) return `<div class="bm-card-board"><span>${esc(t.word)}, ${t.kind}</span><span class="bm-board-note">not run</span><span></span></div>`;
+            const sq = boardSquares(agg)
+              .map((s) => `<span class="bm-sq" style="background:${s.bg};border-color:${s.line}"></span>`)
+              .join("");
+            return `<div class="bm-card-board"><span>${esc(t.word)}, ${t.kind}</span>
+              <span class="bm-sq-row" role="img" aria-label="${esc(boardLabel(t, agg))}">${sq}</span>
+              <span class="bm-board-note">${tokLabel(agg.tokens.avg, (agg.tokens.estimated || 0) > 0)}</span></div>`;
+          })
+          .join("");
+        return `<article class="bm-card" data-model="${esc(m)}">
+          <button type="button" class="bm-card-head" data-action="toggle" data-model="${esc(m)}" aria-expanded="${expanded}">
+            <span class="bm-card-rank">${rank}</span>
+            <span class="bm-card-name">${esc(m)} ${paramsLabel(m)}</span>
+            <span class="bm-card-main">${Math.round((a.ok / a.n) * 100)}%</span>
+          </button>
+          <div class="bm-card-summary">${stackHtml(a)}
+            <span class="bm-card-meta"><span>${a.ok} of ${a.n} solved</span><span>${tokLabel(a.tok, a.est)} tokens avg</span></span>
+          </div>
+          ${expanded ? `<div class="bm-card-detail">${boardsHtml}
+            <p class="bm-card-note">One block per attempt. Right column: average tokens.</p>
+            <div class="bm-card-actions">
+              <button type="button" class="bm-card-btn" data-action="details" data-model="${esc(m)}">Run details</button>
+              <button type="button" class="bm-card-btn" data-action="pin" data-model="${esc(m)}" aria-pressed="${info.pinned}"${info.disabled ? " disabled" : ""}>${info.text}</button>
+            </div>
+          </div>` : ""}
+        </article>`;
+      })
+      .join("");
+  }
+
+  function renderRanking() {
+    const sorted = rankedList();
+    const needle = q.trim().toLowerCase();
+    const filtered = needle ? sorted.filter((r) => r.m.toLowerCase().includes(needle)) : sorted;
+    if (!filtered.length) {
+      const hiddenHit = both && needle && modelNames.some((m) => partial(m) && m.toLowerCase().includes(needle));
+      rankingEl.innerHTML = hiddenHit
+        ? `<p class="bm-empty">That model only ran the text boards. Untick &ldquo;Ran both image and text&rdquo; to see it.</p>`
+        : `<p class="bm-empty">No model matches &ldquo;${esc(q.trim())}&rdquo;.</p>`;
+      return;
+    }
+    const cap = isPhone ? 12 : 20;
+    const visible = showAll || needle ? filtered : filtered.slice(0, cap);
+    rankingEl.innerHTML =
+      (isPhone ? renderCards(visible) : renderTable(visible)) +
+      (showAll || needle || filtered.length <= cap
+        ? ""
+        : `<button type="button" class="bm-show-all" data-action="show-all">Show all ${filtered.length} models</button>`);
+  }
+
+
+  // ─── Compare ─────────────────────────────────────────────────────────
+  function compareSeries(shared, only) {
+    const tests = shared.flatMap((k) => testsOfKind(k));
+    return [
+      {
+        name: `Solved${only}`,
+        short: `Solved${only}`,
+        v: (m) => { const a = aggFor(m, shared); return a.n ? (a.ok / a.n) * 100 : null; },
+        f: fmt100,
+        sub: (m) => { const a = aggFor(m, shared); return a.n ? `${a.ok} of ${a.n}` : ""; },
+      },
+    ].concat(
+      tests.map((t) => ({
+        name: `${t.word}, ${t.kind}`,
+        short: `${t.word} ${t.kind}`,
+        v: (m) => { const a = testAgg(m, t.name); return a ? a.word_correct * 10 : null; },
+        f: fmt100,
+        sub: (m) => { const a = testAgg(m, t.name); return a ? tokLabel(a.tokens.avg, (a.tokens.estimated || 0) > 0) : ""; },
+      }))
+    );
+  }
+  function renderCompare() {
+    const pm = pinnedModels(pins).map((m) => ({ m }));
+    if (!pm.length) {
+      compareEl.classList.add("hidden");
+      updatePinBar();
+      return;
+    }
+    compareEl.classList.remove("hidden");
+    // Totals only over boards every compared model ran.
+    const shared = kinds().filter((k) => pm.every((q) => testsOfKind(k).some((t) => testAgg(q.m, t.name))));
+    const useShared = shared.length ? shared : kinds();
+    const only = shared.length && shared.length < kinds().length ? `, ${shared[0]}` : "";
+    const series = compareSeries(useShared, only);
+    if (!series.some((x) => x.name === hot)) hot = series[0].name;
+    const groups = series.map((x) => {
+      const vals = pm.map((q) => x.v(q.m));
+      const top = bestOf(vals, false);
+      return {
+        x,
+        vals,
+        text: vals.map((v) => (v == null ? "–" : x.f(v))),
+        bars: vals.map((v, i) => ({
+          size: v == null ? "0%" : `calc(${v}% * 0.92)`,
+          color: slotColor(pins, pm[i].m),
+          text: v == null ? "–" : x.f(v),
+          tip: v != null && v === top && vals.indexOf(top) === i,
+          weight: v === top ? 700 : 500,
+          ink: pm.length === 1 || v === top ? "#ffffff" : "#a9a8b8",
+        })),
+      };
+    });
+    compareKeys.innerHTML = pm
+      .map((q) => {
+        const info = pinInfo(q.m);
+        return `<div class="bm-key"><span class="bm-swatch" style="background:${slotColor(pins, q.m)}"></span>
+          <span class="bm-key-name">${esc(q.m)} ${paramsLabel(q.m)}</span>
+          <button type="button" class="bm-key-remove" data-remove="${esc(q.m)}" aria-label="${esc(info.label)}">&times;</button></div>`;
+      })
+      .join("");
+
+
+    const hotGroup = groups.find((g) => g.x.name === hot) || groups[0];
+    hotEl.classList.toggle("hidden", isPhone);
+    hotEl.innerHTML =
+      `<strong>${esc(hotGroup.x.name)}</strong>` +
+      hotGroup.bars
+        .map((b) => `<span class="bm-hot-val"><span class="bm-hot-swatch" style="background:${b.color}"></span><span>${esc(b.text)}</span></span>`)
+        .join("");
+    colChartEl.innerHTML = isPhone
+      ? ""
+      : `<div class="bm-col-yaxis" aria-hidden="true">${[0, 25, 50, 75, 100].map((v) => `<span style="top:${100 - v * 0.92}%">${v}</span>`).join("")}</div>
+        <div class="bm-col-plot">${[0, 25, 50, 75, 100].map((v) => `<div class="bm-col-gridline" style="top:${240 - v * 2.4 * 0.92}px"></div>`).join("")}
+        <div class="bm-col-groups">${groups
+          .map((g) => `<button type="button" class="bm-col-group${g.x.name === hot ? " is-hot" : ""}" data-hot="${esc(g.x.name)}" aria-label="${esc(g.x.name + ": " + pm.map((q, i) => q.m + " " + (g.vals[i] == null ? "not run" : g.text[i])).join(", "))}">
+            <span class="bm-col-bars">${g.bars.map((b) => `<span class="bm-col-bar" style="height:${b.size};background:${b.color}">${b.tip ? `<span class="bm-col-tip">${esc(b.text)}</span>` : ""}</span>`).join("")}</span>
+            <span class="bm-col-label">${esc(g.x.short)}</span></button>`)
+          .join("")}</div></div>`;
+    cmpTabsEl.classList.toggle("hidden", !isPhone);
+    cmpTabsEl.querySelectorAll("button").forEach((b) => {
+      b.classList.toggle("is-active", b.dataset.value === cmpView);
+      b.setAttribute("aria-pressed", String(b.dataset.value === cmpView));
+    });
+    rowChartEl.innerHTML =
+      isPhone && cmpView === "chart"
+        ? groups
+            .map(
+              (g) =>
+                `<div class="bm-row-group"><span class="bm-row-label">${esc(g.x.name)}</span>
+                 <span class="bm-row-bars">${g.bars.map((b) => `<span class="bm-row-barline"><span class="bm-row-bar" style="width:${b.size};background:${b.color}"></span></span>`).join("")}</span>
+                 <span class="bm-row-vals">${g.bars.map((b) => `<span style="font-weight:${b.weight};color:${b.ink}">${esc(b.text)}</span>`).join("")}</span></div>`
+            )
+            .join("")
+        : "";
+    const cellsOf = (vals, f, low, sub) => {
+      const top = bestOf(vals, low);
+      return vals.map((v, i) => ({
+        text: v == null ? "–" : f(v),
+        sub: sub ? sub(pm[i].m) : "",
+        weight: pm.length > 1 && v === top ? 700 : 500,
+        ink: pm.length === 1 || v === top ? "#ffffff" : "#a9a8b8",
+      }));
+    };
+    const tableRows = series.map((x) => ({ label: x.name, cells: cellsOf(pm.map((q) => x.v(q.m)), x.f, false, x.sub) })).concat([
+      { label: `Avg tokens${only}`, cells: cellsOf(pm.map((q) => { const a = aggFor(q.m, useShared); return a.n ? a.tok : null; }), fmtTok, true, null) },
+      { label: `Loops${only}`, cells: cellsOf(pm.map((q) => { const a = aggFor(q.m, useShared); return a.n ? a.loop : null; }), String, true, null) },
+    ]);
+    cmpHead.innerHTML =
+      `<tr><th scope="col"><span class="bm-sr">Board</span></th>${pm.map((q) => `<th scope="col"><span class="bm-swatch" style="background:${slotColor(pins, q.m)}"></span>${esc(q.m)}</th>`).join("")}</tr>`;
+    cmpBody.innerHTML = tableRows
+      .map((r) => `<tr><th scope="row">${esc(r.label)}</th>${r.cells.map((c) => `<td style="font-weight:${c.weight};color:${c.ink}">${esc(c.text)}${c.sub ? `<span class="bm-cmp-sub">${esc(c.sub)}</span>` : ""}</td>`).join("")}</tr>`)
+      .join("");
+    $("#w500CmpTable").classList.toggle("hidden", isPhone && cmpView !== "table");
+    cmpNote.textContent =
+      "White is the best of the models compared. Smaller figures are average tokens." +
+      (shared.length && shared.length < kinds().length ? ` Totals use the ${shared[0]} boards only, because not every model here ran the image boards.` : "");
+    updatePinBar();
+  }
+
+
+  // ─── Mobile pin bar ──────────────────────────────────────────────────
+  let compareInView = false;
+  function updatePinBar() {
+    const n = pinnedModels(pins).length;
+    pinBarText.textContent = `${n} of 3 picked`;
+    const panelHidden = document.getElementById("benchPanel-word500")?.classList.contains("hidden");
+    pinBar.classList.toggle("hidden", !(isPhone && n > 0 && !compareInView && !panelHidden));
+  }
+  document.querySelectorAll("[data-bench-tab]").forEach((btn) => btn.addEventListener("click", () => {
+    if (btn.dataset.benchTab === "word500") updatePinBar();
+  }));
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      compareInView = entries.some((e) => e.isIntersecting);
+      updatePinBar();
+    }).observe(compareEl);
+  }
+
+  // ─── Model detail modal: newest run, every attempt ───────────────────
   const modal = $("#benchModelModal");
   const modalTitle = $("#benchModalTitle");
   const modalBody = $("#benchModalBody");
-  const compareHead = $("#w500CompareHead");
-  const compareBody = $("#w500CompareBody");
-  const compareModelsDiv = $("#w500CompareModels");
-
-  let activeTests = new Set();
-  let selected = new Set();
-  let compareMode = false;
-  let modelFilter = "";
-  let completeOnly = false;
-  let charts = {};
-  // Sort state: header clicks sort by a column ("__model__", a test name,
-  // or "__overall__"); the Priority dropdown sorts the Overall aggregate
-  // by a metric instead. Column sorts persist across reloads.
-  const SORT_KEY = "word500.sort.v2";
-  let sortState = { kind: "column", col: "__overall__", dir: "desc" };
-  const COLLAPSED_KEY = "word500.collapsed.v2";
-  const savedCollapsed = window.BenchState.read(COLLAPSED_KEY);
-  const collapsedGroups = new Set(Array.isArray(savedCollapsed) ? savedCollapsed : []);
-
-  function esc(s) {
-    const d = document.createElement("div");
-    d.textContent = s == null ? "" : String(s);
-    return d.innerHTML;
-  }
-  function shownTests() {
-    return testDefs.filter((t) => activeTests.has(t.name));
-  }
-  function testAgg(model, testName) {
-    return models[model]?.results?.tests?.[testName] || null;
-  }
-  // Overall over the currently checked tests the model actually ran
-  // (same semantics as the traditional tab's Overall: checked columns only,
-  // never the run's all-tests aggregate when the selection is filtered).
-  function overallAgg(model) {
-    const parts = shownTests()
-      .map((t) => testAgg(model, t.name))
-      .filter(Boolean);
-    if (!parts.length) return null;
-    const n = parts.reduce((s, a) => s + a.n, 0);
-    const weighted = (f) => {
-      const vals = parts.filter((a) => f(a) != null);
-      if (!vals.length) return null;
-      return vals.reduce((s, a) => s + f(a) * a.n, 0) / vals.reduce((s, a) => s + a.n, 0);
-    };
-    return {
-      n,
-      word_correct: parts.reduce((s, a) => s + a.word_correct, 0),
-      tokens: {
-        avg: weighted((a) => a.tokens?.avg),
-        estimated: parts.reduce((s, a) => s + (a.tokens?.estimated || 0), 0),
-      },
-      loop_aborts: parts.reduce((s, a) => s + (a.loop_aborts || 0), 0),
-      truncated: parts.reduce((s, a) => s + (a.truncated || 0), 0),
-      latency_avg: weighted((a) => a.latency_avg),
-    };
-  }
-  function flagsFor(agg) {
-    if (!agg) return "";
-    let out = "";
-    if (agg.loop_aborts > 0) out += `<span class="w500-flag w500-flag-loop" title="${agg.loop_aborts} doom-loop abort${agg.loop_aborts === 1 ? "" : "s"}">⛔ ${agg.loop_aborts}</span>`;
-    if (agg.truncated > 0) out += `<span class="w500-flag w500-flag-trunc" title="${agg.truncated} truncated at the token limit">⚠ ${agg.truncated}</span>`;
-    return out;
-  }
-  // Compact cells: raw counts + percentage, abbreviated tokens (exact
-  // values stay in the cell tooltip). Estimated counts prefix the token
-  // line with ≈, loop/truncation badges carry their counts.
-  const fmtScore = (a) => `${a.word_correct}/${a.n} (${((a.word_correct / a.n) * 100).toFixed(1)}%)`;
-  const fmtTok = (v) => (v == null ? "—" : Number(v).toFixed(1));
-  const fmtTokShort = (v) =>
-    v == null ? "—" : Number(v) >= 1000 ? `${(Number(v) / 1000).toFixed(1)}k` : `${Math.round(Number(v))}`;
-  function cellHtml(agg, isWinner, isOverall) {
-    // isOverall cells carry bench-overall-cell so the sticky right-pinned
-    // CSS (which pins the header too) also pins the body values.
-    if (!agg) return `<td class="bench-no-data${isOverall ? " bench-overall-cell" : ""}">—</td>`;
-    return (
-      `<td class="bench-score${isWinner ? " bench-winner" : ""}${isOverall ? " bench-overall-cell" : ""}" title="${esc(`${agg.word_correct}/${agg.n} words correct · avg ${fmtTok(agg.tokens.avg)} tokens` + (agg.latency_avg != null ? ` · ${agg.latency_avg.toFixed(2)}s/sample` : ""))}">` +
-      `<div class="bench-score-val">${fmtScore(agg)}</div>` +
-      `<div class="bench-score-lat">${agg.tokens?.estimated > 0 ? "≈ " : ""}${fmtTokShort(agg.tokens.avg)} tok${flagsFor(agg) ? " " + flagsFor(agg) : ""}</div>` +
-      `</td>`
-    );
-  }
-
-  // ─── Test Filter Checkboxes (grouped by vision) ──────────────────────
-  let filtersBound = false;
-  function renderTestFilters() {
-    const allNames = testDefs.map((t) => t.name);
-    const restored = window.BenchState.restoreSelection(TEST_STATE_KEY, allNames);
-    activeTests.clear();
-    (restored || allNames).forEach((t) => activeTests.add(t));
-
-    const preset = (id, label) =>
-      `<button type="button" class="bench-preset" data-preset="${id}">${label}</button>`;
-    const fieldsets = TEST_GROUPS.map((g) => {
-      const checked = g.tests.filter((t) => activeTests.has(t.name)).length;
-      return (
-        `<fieldset class="bench-group-fieldset" data-group="${esc(g.label)}">` +
-        `<legend class="bench-group-legend" tabindex="0" role="button" aria-expanded="true"><span class="bench-collapse-chevron">▾</span>${esc(g.label)} <span class="bench-group-count">${checked}/${g.tests.length}</span></legend>` +
-        g.tests
-          .map(
-            (t) =>
-              `<label class="bench-bench-label"><input type="checkbox" value="${esc(t.name)}" ${activeTests.has(t.name) ? "checked" : ""}> ${esc(t.label)}</label>`
-          )
-          .join("") +
-        `</fieldset>`
-      );
-    }).join("");
-
-    filterBox.innerHTML =
-      `<div class="bench-presets">${preset("all", "All")} ${preset("vision", "Vision")} ${preset("novision", "No Vision")}</div>` +
-      fieldsets;
-
-    // Restore collapsed groups (preset clicks re-render; state is in-memory).
-    filterBox.querySelectorAll(".bench-group-fieldset").forEach((fs) => {
-      if (collapsedGroups.has(fs.dataset.group)) {
-        fs.classList.add("collapsed");
-        fs.querySelector("legend").setAttribute("aria-expanded", "false");
-      }
-    });
-
-    filterBox.querySelectorAll(".bench-preset").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        // "All" toggles between every test and none.
-        const pick =
-          btn.dataset.preset === "all"
-            ? activeTests.size === allNames.length
-              ? []
-              : allNames
-            : TEST_GROUPS.find((g) => g.id === btn.dataset.preset)?.tests.map((t) => t.name) || [];
-        activeTests = new Set(pick);
-        window.BenchState.saveSelection(TEST_STATE_KEY, activeTests);
-        renderTestFilters();
-        renderTable();
-        if (compareMode) {
-          renderCompare();
-          renderCharts();
-        }
-      });
-    });
-    if (filtersBound) return;
-    filtersBound = true;
-    // Clicking a group legend (or Enter/Space on it) collapses its checkboxes.
-    const toggleCollapse = (fieldset) => {
-      const name = fieldset.dataset.group;
-      const collapsed = fieldset.classList.toggle("collapsed");
-      fieldset.querySelector("legend").setAttribute("aria-expanded", String(!collapsed));
-      if (collapsed) collapsedGroups.add(name);
-      else collapsedGroups.delete(name);
-      window.BenchState.write(COLLAPSED_KEY, [...collapsedGroups]);
-    };
-    filterBox.addEventListener("click", (e) => {
-      const legend = e.target.closest("legend");
-      if (legend) toggleCollapse(legend.closest(".bench-group-fieldset"));
-    });
-    filterBox.addEventListener("keydown", (e) => {
-      if (e.key !== "Enter" && e.key !== " ") return;
-      const legend = e.target.closest("legend");
-      if (legend) {
-        e.preventDefault();
-        toggleCollapse(legend.closest(".bench-group-fieldset"));
-      }
-    });
-    filterBox.addEventListener("change", (e) => {
-      if (e.target.type !== "checkbox") return;
-      if (e.target.checked) activeTests.add(e.target.value);
-      else activeTests.delete(e.target.value);
-      window.BenchState.saveSelection(TEST_STATE_KEY, activeTests);
-      const fs = e.target.closest(".bench-group-fieldset");
-      if (fs) {
-        const boxes = [...fs.querySelectorAll('input[type="checkbox"]')];
-        fs.querySelector(".bench-group-count").textContent =
-          `${boxes.filter((b) => b.checked).length}/${boxes.length}`;
-      }
-      renderTable();
-      if (compareMode) {
-        renderCompare();
-        renderCharts();
-      }
-    });
-  }
-
-  // ─── Render Pivot Table ──────────────────────────────────────────────
-  function sortValue(model, col) {
-    if (col === "__model__") return model;
-    if (col === "__overall__") {
-      const o = overallAgg(model);
-      return o ? o.word_correct / o.n : null;
-    }
-    const a = testAgg(model, col);
-    return a ? a.word_correct / a.n : null;
-  }
-  function metricValue(model, metric) {
-    const o = overallAgg(model);
-    if (!o) return null;
-    if (metric === "accuracy") return o.word_correct / o.n;
-    if (metric === "tokens") return o.tokens.avg;
-    return o[metric] ?? null;
-  }
-  function renderTable() {
-    const tests = shownTests();
-    let names = modelNames.filter((m) => !modelFilter.trim() || m.toLowerCase().includes(modelFilter.trim().toLowerCase()));
-    // Complete rows only: ran every checked test and scored above zero on
-    // at least one checked test (drops NoVision-only rows when vision
-    // boards are checked, and genuine all-zero models).
-    if (completeOnly && tests.length) {
-      names = names.filter((m) => {
-        const aggs = tests.map((t) => testAgg(m, t.name));
-        return aggs.every(Boolean) && aggs.some((a) => a.word_correct > 0);
-      });
-    }
-    // A column sort on a test that is no longer checked falls back to Overall.
-    if (sortState.kind === "column" && sortState.col !== "__model__" && sortState.col !== "__overall__" && !tests.some((t) => t.name === sortState.col)) {
-      sortState = { kind: "column", col: "__overall__", dir: "desc" };
-    }
-    names.sort((a, b) => {
-      let va, vb;
-      if (sortState.kind === "metric") {
-        const metric = sortMetricSel ? sortMetricSel.value : "accuracy";
-        va = metricValue(a, metric);
-        vb = metricValue(b, metric);
-        // Fewest tokens first; most of the others first. Missing always last.
-        if (va == null && vb == null) return a.localeCompare(b);
-        if (va == null) return 1;
-        if (vb == null) return -1;
-        return metric === "tokens" ? va - vb : vb - va;
-      }
-      va = sortValue(a, sortState.col);
-      vb = sortValue(b, sortState.col);
-      if (va == null && vb == null) return a.localeCompare(b);
-      if (va == null) return 1;
-      if (vb == null) return -1;
-      const cmp = typeof va === "string" ? va.localeCompare(vb) : va - vb;
-      if (cmp !== 0) return sortState.dir === "desc" ? -cmp : cmp;
-      return a.localeCompare(b);
-    });
-    if (names.length === 0 || tests.length === 0) {
-      thead.innerHTML = "";
-      tbody.innerHTML = "";
-      noResults.classList.remove("hidden");
-      noResults.textContent = tests.length === 0 ? "Check at least one test." : "No matching results found.";
-      updateCompareBtn();
-      return;
-    }
-    noResults.classList.add("hidden");
-
-    const arrow = (col) =>
-      sortState.kind === "column" && sortState.col === col ? ` <span class="sort-arrow">${sortState.dir === "desc" ? "↓" : "↑"}</span>` : "";
-    const header = (t) =>
-      `<th class="sortable" data-sort="${esc(t.name)}" tabindex="0" role="button" aria-label="Sort by ${esc(t.label)}">${esc(t.label)}${arrow(t.name)}</th>`;
-    thead.innerHTML =
-      `<tr><th class="bench-check-col"><input type="checkbox" id="w500SelectAll" aria-label="Select first models for comparison"></th>` +
-      `<th class="bench-model-th sortable" data-sort="__model__" tabindex="0" role="button" aria-label="Sort by model"><span class="bench-th-inner"><span>Model${arrow("__model__")}</span></span></th>` +
-      tests.map(header).join("") +
-      `<th class="bench-overall-th sortable" data-sort="__overall__" tabindex="0" role="button" aria-label="Sort by Overall"><span>Overall${arrow("__overall__")}</span></th></tr>`;
-
-    const bestFor = (get) => {
-      const values = names.map(get).filter((v) => v != null);
-      return values.length > 1 ? Math.max(...values) : null;
-    };
-    const bestOverall = bestFor((m) => {
-      const o = overallAgg(m);
-      return o ? o.word_correct / o.n : null;
-    });
-    const bestByTest = {};
-    tests.forEach((t) => {
-      bestByTest[t.name] = bestFor((m) => {
-        const a = testAgg(m, t.name);
-        return a ? a.word_correct / a.n : null;
-      });
-    });
-
-    tbody.innerHTML = names
-      .map((model) => {
-        const o = overallAgg(model);
-        const overallWinner = bestOverall !== null && o && o.word_correct / o.n === bestOverall;
-        return (
-          `<tr data-model="${esc(model)}">` +
-          `<td class="bench-check-col"><input type="checkbox" class="w500-row-cb" data-model="${esc(model)}" ${selected.has(model) ? "checked" : ""} aria-label="Select ${esc(model)} for comparison"></td>` +
-          `<td class="bench-model-name"><a href="#" class="bench-model-link" data-model="${esc(model)}">${esc(model)}</a>${ModelSize.chipHtml(model, false)}</td>` +
-          tests
-            .map((t) => {
-              const a = testAgg(model, t.name);
-              const isWin = bestByTest[t.name] !== null && a && a.word_correct / a.n === bestByTest[t.name];
-              return cellHtml(a, isWin);
-            })
-            .join("") +
-          cellHtml(o, overallWinner, true) +
-          `</tr>`
-        );
-      })
-      .join("");
-    updateCompareBtn();
-    updateSelectAllState();
-  }
-
-  function updateSelectAllState() {
-    const cb = document.getElementById("w500SelectAll");
-    if (!cb) return;
-    const tableModels = [...tbody.querySelectorAll(".bench-model-link")].map((a) => a.dataset.model);
-    if (!tableModels.length) {
-      cb.checked = false;
-      cb.indeterminate = false;
-      return;
-    }
-    const firstN = tableModels.slice(0, MAX_COMPARE);
-    const n = firstN.filter((m) => selected.has(m)).length;
-    cb.checked = n === firstN.length && n > 0;
-    cb.indeterminate = n > 0 && n < firstN.length;
-  }
-
-  tbody.addEventListener("change", (e) => {
-    if (!e.target.classList.contains("w500-row-cb")) return;
-    const model = e.target.dataset.model;
-    if (e.target.checked) {
-      if (selected.size >= MAX_COMPARE) {
-        e.target.checked = false;
-        return;
-      }
-      selected.add(model);
-    } else {
-      selected.delete(model);
-    }
-    updateCompareBtn();
-    updateSelectAllState();
-  });
-  document.addEventListener("change", (e) => {
-    if (e.target.id !== "w500SelectAll") return;
-    const tableModels = [...tbody.querySelectorAll(".bench-model-link")].map((a) => a.dataset.model);
-    const firstN = tableModels.slice(0, MAX_COMPARE);
-    const allSelected = firstN.length > 0 && firstN.every((m) => selected.has(m));
-    if (allSelected) {
-      firstN.forEach((m) => selected.delete(m));
-    } else {
-      selected.clear();
-      firstN.forEach((m) => selected.add(m));
-    }
-    renderTable();
-    updateCompareBtn();
-  });
-
-  // ─── Model Detail Modal ──────────────────────────────────────────────
   function statusTag(s) {
     switch (s) {
-      case "token-limit":
-        return `<span class="w500-flag w500-flag-trunc" title="Truncated at the token limit">⚠</span>`;
-      case "loop-abort":
-        return `<span class="w500-flag w500-flag-loop" title="Doom-loop aborted">⛔</span>`;
-      case "error":
-        return `<span class="w500-flag w500-flag-loop" title="Request error">✕</span>`;
-      default:
-        return "";
+      case "token-limit": return `<span class="w500-flag w500-flag-trunc" title="Truncated at the token limit">⚠</span>`;
+      case "loop-abort": return `<span class="w500-flag w500-flag-loop" title="Doom-loop aborted">⛔</span>`;
+      case "error": return `<span class="w500-flag w500-flag-loop" title="Request error">✕</span>`;
+      default: return "";
     }
   }
   function showModelDetail(model) {
     const entry = models[model];
     if (!entry) return;
-    const { run, results } = entry;
+    const { run, res } = entry;
     const cfg = run.config;
     modalTitle.textContent = model;
-
-    const sampleRow = (s) => {
-      const flag = s.est ? "≈" : "";
-      const bad = s.correct ? "" : ' class="w500-sample-bad"';
-      return (
-        `<tr${bad}><td>${s.sample}</td><td>${esc(s.guess ?? "—")}</td><td>${esc(s.answer ?? "—")}</td>` +
-        `<td>${s.correct ? "✓" : "✗"}</td><td>${s.tokens}${flag}</td>` +
-        `<td>${s.thinking ?? 0}</td><td>${s.latency ?? "—"}</td>` +
-        `<td>${statusTag(s.status)}${esc(s.error ?? "")}</td></tr>`
-      );
-    };
+    const sampleRow = (s) =>
+      `<tr${s.correct ? "" : ' class="w500-sample-bad"'}><td>${s.sample}</td><td>${esc(s.guess ?? "—")}</td><td>${esc(s.answer ?? "—")}</td>` +
+      `<td>${s.correct ? "✓" : "✗"}</td><td>${s.tokens}${s.est ? "≈" : ""}</td>` +
+      `<td>${s.thinking ?? 0}</td><td>${s.latency ?? "—"}</td><td>${statusTag(s.status)}${esc(s.error ?? "")}</td></tr>`;
     const perTestRows = testDefs
       .map((t) => {
-        const agg = results.tests?.[t.name];
-        if (!agg) return `<tr class="w500-test-row"><td colspan="8">${esc(t.label)}: no run</td></tr>`;
-        const avgPct = `${((agg.word_correct / agg.n) * 100).toFixed(1)}%`;
-        const samples = (agg.samples || []).map(sampleRow).join("");
-        return (
-          `<tr class="w500-test-row"><td colspan="8">${esc(t.label)} — ${agg.word_correct}/${agg.n} words (${avgPct}), avg ${fmtTok(agg.tokens.avg)} tokens, ${agg.format_ok} format-ok, ${agg.loop_aborts} loop abort(s), ${agg.truncated} truncated${agg.latency_avg != null ? `, ${agg.latency_avg.toFixed(2)}s/sample` : ""}</td></tr>` +
-          samples
-        );
+        const agg = res.tests?.[t.name];
+        if (!agg) return `<tr class="w500-test-row"><td colspan="8">${esc(t.word)}, ${t.kind}: no run</td></tr>`;
+        const header =
+          `<tr class="w500-test-row"><td colspan="8">${esc(t.word)}, ${t.kind} — ${agg.word_correct}/${agg.n} words (${((agg.word_correct / agg.n) * 100).toFixed(1)}%), avg ${fmtTok(agg.tokens.avg)} tokens, ${agg.format_ok} format-ok, ${agg.loop_aborts} loop abort(s), ${agg.truncated} truncated${agg.latency_avg != null ? `, ${agg.latency_avg.toFixed(2)}s/sample` : ""}</td></tr>`;
+        return header + (agg.samples || []).map(sampleRow).join("");
       })
       .join("");
     modalBody.innerHTML =
@@ -441,223 +457,81 @@
       `${esc(run.run_id)} · ${esc(run.created_at || "")} → ${esc(run.finished_at || "")} · ` +
       `max_tokens ${cfg.max_tokens}, temp ${cfg.temperature}, top_p ${cfg.top_p}, concurrency ${cfg.concurrency}` +
       `</p></div>` +
-      `<table class="bench-detail-table w500-detail-table">
+      `<div class="bm-modal-scroll"><table class="bench-detail-table w500-detail-table">
          <thead><tr><th>#</th><th>Guess</th><th>Answer</th><th>Correct</th><th>Tokens</th><th>Thinking chars</th><th>Latency (s)</th><th>Status</th></tr></thead>
-         <tbody>${perTestRows}</tbody>
-       </table>`;
+         <tbody>${perTestRows}</tbody></table></div>`;
     modal.classList.remove("hidden");
   }
-  tbody.addEventListener("click", (e) => {
-    const link = e.target.closest(".bench-model-link");
-    if (link) {
-      e.preventDefault();
-      showModelDetail(link.dataset.model);
-    }
-  });
-  document.getElementById("benchModalClose").addEventListener("click", () => modal.classList.add("hidden"));
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) modal.classList.add("hidden");
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") modal.classList.add("hidden");
-  });
+  function closeModal() { modal.classList.add("hidden"); }
+  $("#benchModalClose").addEventListener("click", closeModal);
+  modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
 
-  // ─── Comparison View ─────────────────────────────────────────────────
-  function updateCompareBtn() {
-    compareBtn.textContent = `Compare Selected (${selected.size})`;
-    compareBtn.disabled = selected.size < 2;
-  }
-  function openCompare() {
-    if (selected.size < 2) return;
-    compareMode = true;
-    tableView.classList.add("hidden");
-    compareView.classList.remove("hidden");
-    backBtn.classList.remove("hidden");
-    renderCompare();
-    renderCharts();
-  }
-  function closeCompare() {
-    compareMode = false;
-    compareView.classList.add("hidden");
-    tableView.classList.remove("hidden");
-    backBtn.classList.add("hidden");
-    Object.values(charts).forEach((c) => c.destroy());
-    charts = {};
-  }
-  function renderCompare() {
-    const tests = shownTests();
-    const names = [...selected];
-    compareModelsDiv.innerHTML = names
-      .map(
-        (m) =>
-          `<span class="bench-model-chip">${esc(m)}${ModelSize.chipHtml(m)}<button type="button" class="bench-chip-remove" data-model="${esc(m)}" aria-label="Remove ${esc(m)}">&times;</button></span>`
-      )
-      .join("");
-    compareHead.innerHTML =
-      `<tr><th>Test</th>${names.map((m) => `<th>${esc(m)}</th>`).join("")}</tr>`;
-    const rowFor = (label, getAgg) => {
-      const best = names
-        .map((m) => {
-          const a = getAgg(m);
-          return a ? a.word_correct / a.n : null;
-        })
-        .filter((v) => v != null);
-      const winner = best.length > 1 ? Math.max(...best) : null;
-      return (
-        `<tr><td>${esc(label)}</td>` +
-        names
-          .map((m) => {
-            const a = getAgg(m);
-            const isWin = winner !== null && a && a.word_correct / a.n === winner;
-            return cellHtml(a, isWin);
-          })
-          .join("") +
-        `</tr>`
-      );
-    };
-    compareBody.innerHTML =
-      rowFor("Overall", (m) => overallAgg(m)) +
-      tests.map((t) => rowFor(t.label, (m) => testAgg(m, t.name))).join("");
-  }
-  // Bar-chart y-axis: keep the honest 0–cap scale when values spread
-  // widely, but when the compared models are bunched, floor/ceil to a
-  // padded, step-rounded window so the differences are visible.
-  function smartAxis(values, cap, step) {
-    const vals = values.filter((v) => v != null && Number.isFinite(v));
-    if (!vals.length) return { min: 0, max: cap };
-    const lo = Math.min(...vals), hi = Math.max(...vals);
-    if (hi - lo >= cap * 0.25) return { min: 0, max: cap };
-    const pad = Math.max(step, (hi - lo) / 2);
-    return {
-      min: Math.max(0, Math.floor((lo - pad) / step) * step),
-      max: Math.min(cap, Math.ceil((hi + pad) / step) * step),
-    };
-  }
 
-  function renderCharts() {
-    if (typeof Chart === "undefined") return;
-    const tests = shownTests();
-    const names = [...selected];
-    const mk = (canvasId, metric, max) => {
-      if (charts[canvasId]) charts[canvasId].destroy();
-      const valueFor = (m, t) => {
-        const a = testAgg(m, t.name);
-        if (!a) return null;
-        return metric === "accuracy" ? +(a.word_correct / a.n).toFixed(4) : a.tokens.avg;
-      };
-      const allVals = names.flatMap((m) => tests.map((t) => valueFor(m, t)));
-      let axis;
-      if (metric === "accuracy") {
-        axis = smartAxis(allVals, 1, 0.05);
-      } else {
-        const finite = allVals.filter((v) => v != null && Number.isFinite(v));
-        const cap = finite.length ? Math.ceil(Math.max(...finite) / 1000) * 1000 || 1000 : 1000;
-        axis = smartAxis(allVals, cap, cap >= 10000 ? 1000 : 500);
-      }
-      charts[canvasId] = new Chart(document.getElementById(canvasId), {
-        type: "bar",
-        data: {
-          labels: tests.map((t) => t.label),
-          datasets: names.map((m) => ({
-            label: m,
-            data: tests.map((t) => valueFor(m, t)),
-          })),
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { position: "bottom", labels: { boxWidth: 12, padding: 12 } },
-            tooltip: { callbacks: { label: (c) => ` ${c.dataset.label}: ${c.parsed.y == null ? "no data" : c.parsed.y}` } },
-          },
-          scales: {
-            y: { min: axis.min, max: axis.max, grace: 0 },
-            x: { ticks: { autoSkip: false, maxRotation: 45, minRotation: 45 } },
-          },
-        },
-      });
-    };
-    mk("w500ChartAccuracy", "accuracy", 1);
-    mk("w500ChartTokens", "tokens", null);
-  }
-
-  compareBtn.addEventListener("click", openCompare);
-  backBtn.addEventListener("click", closeCompare);
-  compareModelsDiv.addEventListener("click", (e) => {
-    const btn = e.target.closest(".bench-chip-remove");
+  // ─── Events ──────────────────────────────────────────────────────────
+  searchInput.addEventListener("input", (e) => {
+    q = e.target.value;
+    persist();
+    renderRanking();
+  });
+  sortSelect.addEventListener("change", (e) => {
+    wsort = e.target.value;
+    persist();
+    renderRanking();
+  });
+  boardsSeg.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-value]");
+    if (btn && btn.dataset.value !== boards) setBoards(btn.dataset.value);
+  });
+  bothInput.addEventListener("change", () => {
+    both = bothInput.checked;
+    persist();
+    renderRanking();
+  });
+  rankingEl.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-action]");
     if (!btn) return;
-    selected.delete(btn.dataset.model);
-    if (selected.size < 2) {
-      closeCompare();
-    } else {
-      renderCompare();
-      renderCharts();
-    }
-    updateCompareBtn();
-    renderTable();
-  });
-
-  modelInput.addEventListener("input", (e) => {
-    modelFilter = e.target.value;
-    window.BenchState.write("word500.model-filter.v2", modelFilter);
-    renderTable();
-  });
-  completeOnlyInput.addEventListener("change", (e) => {
-    completeOnly = e.target.checked;
-    window.BenchState.write("word500.complete-only.v2", completeOnly);
-    renderTable();
-  });
-  sortMetricSel.addEventListener("change", () => {
-    sortState = { kind: "metric" };
-    window.BenchState.write("word500.priority.v2", sortMetricSel.value);
-    renderTable();
-  });
-
-  // Clicking (or Enter/Space on) a column title sorts by that column:
-  // first click best-first (desc, asc for Model), second click flips.
-  function onHeaderSort(th) {
-    const col = th.dataset.sort;
-    if (!col) return;
-    if (sortState.kind === "column" && sortState.col === col) {
-      sortState = { kind: "column", col, dir: sortState.dir === "desc" ? "asc" : "desc" };
-    } else {
-      sortState = { kind: "column", col, dir: col === "__model__" ? "asc" : "desc" };
-    }
-    window.BenchState.saveSort(SORT_KEY, sortState.col, sortState.dir);
-    renderTable();
-  }
-  thead.addEventListener("click", (e) => {
-    const th = e.target.closest("th.sortable");
-    if (th) onHeaderSort(th);
-  });
-  thead.addEventListener("keydown", (e) => {
-    if (e.key !== "Enter" && e.key !== " ") return;
-    const th = e.target.closest("th.sortable");
-    if (th) {
-      e.preventDefault();
-      onHeaderSort(th);
+    if (btn.dataset.action === "pin") doPin(btn.dataset.model);
+    else if (btn.dataset.action === "details") showModelDetail(btn.dataset.model);
+    else if (btn.dataset.action === "toggle") {
+      open = open === btn.dataset.model ? "" : btn.dataset.model;
+      renderRanking();
+    } else if (btn.dataset.action === "show-all") {
+      showAll = true;
+      renderRanking();
     }
   });
+  compareEl.addEventListener("click", (e) => {
+    const remove = e.target.closest("[data-remove]");
+    if (remove) { doPin(remove.dataset.remove); return; }
+    const group = e.target.closest("[data-hot]");
+    if (group) { hot = group.dataset.hot; renderCompare(); return; }
+    const tab = e.target.closest("#w500CmpTabs button[data-value]");
+    if (tab) { cmpView = tab.dataset.value; renderCompare(); }
+  });
+  compareEl.addEventListener("mouseover", (e) => {
+    const group = e.target.closest("[data-hot]");
+    if (group && hot !== group.dataset.hot) { hot = group.dataset.hot; renderCompare(); }
+  });
+  compareEl.addEventListener("focusin", (e) => {
+    const group = e.target.closest("[data-hot]");
+    if (group && hot !== group.dataset.hot) { hot = group.dataset.hot; renderCompare(); }
+  });
+  $("#w500Clear").addEventListener("click", () => { pins = ["", "", ""]; renderCompare(); renderRanking(); updatePinBar(); });
+  $("#w500PinBarBtn").addEventListener("click", () => compareEl.scrollIntoView({ block: "start" }));
 
   // ─── Init ────────────────────────────────────────────────────────────
-  const nvCount = Object.values(models).filter((m) => m.run.planned_samples === 30).length;
-  runMetaEl.textContent = `60 samples (10 per board), ${nvCount} models NoVision-only (30 samples)`;
-  const savedSort = window.BenchState.restoreSort(SORT_KEY, ["__model__", "__overall__", ...testDefs.map((t) => t.name)]);
-  if (savedSort) sortState = { kind: "column", col: savedSort.col, dir: savedSort.dir };
-  const savedMetric = window.BenchState.read("word500.priority.v2");
-  if (["accuracy", "tokens", "loop_aborts", "truncated"].includes(savedMetric)) {
-    sortMetricSel.value = savedMetric;
-    if (savedMetric !== "accuracy") sortState = { kind: "metric" };
-  }
-  const savedFilter = window.BenchState.read("word500.model-filter.v2");
-  if (typeof savedFilter === "string") {
-    modelFilter = savedFilter;
-    modelInput.value = savedFilter;
-  }
-  if (window.BenchState.read("word500.complete-only.v2") === true) {
-    completeOnly = true;
-    completeOnlyInput.checked = true;
-  }
-  renderTestFilters();
-  renderTable();
+  watchPhone($("#bmWrap"), (phone) => {
+    const changed = phone !== isPhone;
+    isPhone = phone;
+    if (changed) {
+      renderRanking();
+      renderCompare();
+      updatePinBar();
+    }
+  });
+  renderControls();
+  renderRanking();
+  renderCompare();
 })();
+
