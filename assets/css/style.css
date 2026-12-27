@@ -2270,11 +2270,16 @@ td.win {
 .model-chart .mc-rank.is-first { font-weight: 700; color: var(--accent-hover); }
 .model-chart .mc-track { grid-area: track; position: relative; height: 10px; border-radius: 0 4px 4px 0; background: var(--bg-card); }
 .model-chart .mc-bar { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--accent); }
+/* Word500 only: outcome-segmented bar (solved / looped / truncated / wrong
+   fill the whole track, in the main page's colours). Colours are inline
+   styles on the segments; here only the layout lives. */
+.model-chart .mc-segs { position: absolute; inset: 0; display: flex; overflow: hidden; border-radius: inherit; }
+.model-chart .mc-seg { height: 100%; box-sizing: border-box; }
 .model-chart .mc-best { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -2px; background: var(--text-primary); }
 
 .model-chart .mc-key { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 10px 0 0; font-size: 0.83rem; color: var(--text-secondary); }
 .model-chart .mc-key span { display: inline-flex; align-items: center; gap: 7px; }
-.model-chart .mc-key i { display: inline-block; background: var(--accent); width: 14px; height: 8px; border-radius: 0 3px 3px 0; }
+.model-chart .mc-key i { display: inline-block; box-sizing: border-box; background: var(--accent); width: 14px; height: 8px; border-radius: 0 3px 3px 0; }
 .model-chart .mc-key i.tick { width: 2px; height: 14px; border-radius: 0; background: var(--text-primary); }
 .model-chart .mc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

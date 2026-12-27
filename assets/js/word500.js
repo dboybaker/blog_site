@@ -430,7 +430,7 @@
     }).observe(compareEl);
   }
 
-  // ─── Model detail modal: newest run, every attempt ───────────────────
+  // ─── Model detail modal: board chart + collapsible per-attempt table ──
   const modal = $("#benchModelModal");
   const modalTitle = $("#benchModalTitle");
   const modalBody = $("#benchModalBody");
@@ -442,6 +442,100 @@
       default: return "";
     }
   }
+  // ─── Modal bar chart ──────────────────────────────────────────────────
+  // One bar per board against the fleet best (white tick, by share
+  // solved), with this model's words solved and its competition rank
+  // ("1224": ties share a rank). Each bar is segmented by outcome in the
+  // main page's colours — solved, stuck in a loop, ran out of tokens,
+  // wrong answer — so a low score shows how it was lost, not just that
+  // it was. Overall/ranks use ALL boards, not the Boards filter, so the
+  // chart is stable whatever the reader has selected. Mirrors the
+  // traditional tab's chartHtml(); the score column shows "solved of n"
+  // rather than a percentage, which is Word500's natural unit.
+  function outcomeSegments(agg) {
+    if (!agg || !agg.n) return "";
+    const wrong = Math.max(0, agg.n - agg.word_correct - (agg.loop_aborts || 0) - (agg.truncated || 0));
+    const seg = (n, cls, style) =>
+      n ? `<span class="mc-seg mc-seg-${cls}" style="width:${(n / agg.n) * 100}%;${style}"></span>` : "";
+    return (
+      `<span class="mc-segs">` +
+      seg(agg.word_correct, "solved", "background:#a48cff") +
+      seg(agg.loop_aborts || 0, "loop", "background:#f0762b") +
+      seg(agg.truncated || 0, "trunc", "background:#ffd45c") +
+      seg(wrong, "wrong", "background:transparent;border:1px solid #5d5c70") +
+      `</span>`
+    );
+  }
+  function outcomeBreakdown(agg) {
+    const wrong = Math.max(0, agg.n - agg.word_correct - (agg.loop_aborts || 0) - (agg.truncated || 0));
+    return `${agg.word_correct} solved, ${agg.loop_aborts || 0} stuck in a loop, ${agg.truncated || 0} ran out of tokens, ${wrong} wrong`;
+  }
+  function ordinal(n) {
+    const tens = n % 100;
+    if (tens >= 11 && tens <= 13) return `${n}th`;
+    return n + (["th", "st", "nd", "rd"][n % 10] || "th");
+  }
+  function rankOf(value, values) {
+    return values.filter((v) => v > value).length + 1;
+  }
+  function boardPct(agg) {
+    return agg && agg.n ? (agg.word_correct / agg.n) * 100 : null;
+  }
+  function chartOverall(m) {
+    const a = aggFor(m, ["image", "text"]);
+    return a.n ? (a.ok / a.n) * 100 : null;
+  }
+  function chartHtml(model) {
+    const mine = chartOverall(model);
+    let head = "";
+    if (mine != null) {
+      const all = modelNames.map(chartOverall).filter((v) => v != null);
+      head = `<p class="mc-head"><strong>${fmt100(mine)}</strong> overall, ${ordinal(rankOf(mine, all))} of ${all.length} models</p>`;
+    }
+    const rows = testDefs
+      .map((t) => {
+        const agg = testAgg(model, t.name);
+        const pct = boardPct(agg);
+        const fractions = modelNames
+          .map((m) => {
+            const a = testAgg(m, t.name);
+            return a && a.n ? a.word_correct / a.n : null;
+          })
+          .filter((v) => v != null);
+        const bestFrac = fractions.length ? Math.max(...fractions) : null;
+        const best = bestFrac == null ? null : bestFrac * 100;
+        const all = fractions.map((f) => f * 100);
+        const rank = pct == null ? null : rankOf(pct, all);
+        const holders =
+          bestFrac == null
+            ? []
+            : modelNames.filter((m) => {
+                const a = testAgg(m, t.name);
+                return a && a.n && a.word_correct / a.n === bestFrac;
+              });
+        const tick = best == null ? "" : `<span class="mc-best" style="left: max(2px, ${best}%)"></span>`;
+        const breakdown = agg ? outcomeBreakdown(agg) : "not run";
+        return (
+          `<li class="mc-row"${best == null ? "" : ` title="Best: ${fmt100(best)}%, ${esc(holders.join(", "))} · ${esc(breakdown)}"`}>` +
+          `<span class="mc-label">${esc(t.word)}, ${t.kind}</span>` +
+          `<span class="mc-track"${agg ? ` role="img" aria-label="${esc(`${t.word}, ${t.kind}: ${breakdown}`)}"` : ` aria-hidden="true"`}>${outcomeSegments(agg)}${tick}</span>` +
+          `<span class="mc-score">${agg ? `${agg.word_correct}/${agg.n}` : "–"}</span>` +
+          `<span class="mc-rank${rank === 1 ? " is-first" : ""}">${rank ? ordinal(rank) : ""}</span>` +
+          (best == null ? "" : `<span class="mc-sr">${pct == null ? "Not run. " : ""}Best of any model: ${fmt100(best)}%</span>`) +
+          `</li>`
+        );
+      })
+      .join("");
+    return (
+      `<section class="model-chart" aria-label="${esc(model)} Word500 board results">${head}` +
+      `<ol class="mc-list" role="list">${rows}</ol>` +
+      `<p class="mc-key"><span><i style="background:#a48cff"></i>Solved</span><span><i style="background:#f0762b"></i>Stuck in a loop</span><span><i style="background:#ffd45c"></i>Ran out of tokens</span><span><i style="background:transparent;border:1px solid #5d5c70"></i>Wrong answer</span><span><i class="tick"></i>Best of any model</span><span>Score: words solved</span><span>Right column: rank</span></p></section>`
+    );
+  }
+  // KV cache is not recorded in word500.json; the only model whose
+  // traditional run recorded one (benchmarks.json, BFCL-v4) is named
+  // here so its Word500 popup matches the traditional popup.
+  const W500_KV_CACHE = { "DeepSeek-V4.1-Flash-STQ-2.25bpw-Basalt": "FP8" };
   function showModelDetail(model) {
     const entry = models[model];
     if (!entry) return;
@@ -461,20 +555,26 @@
         return header + (agg.samples || []).map(sampleRow).join("");
       })
       .join("");
-    // Run note: concurrency only — it is what makes Word500 latencies
-    // comparable. temp (1.0), top_p (0.95), loop_abort (10) and stop_reason
-    // (complete) are identical on every published run, and the timestamps
-    // duplicate the run_id. A lower max_tokens is called out only when it
-    // actually bound (overall.truncated > 0); a cap that was never reached
-    // (e.g. Gemma3-1B at 24,576, answering in ~4 tokens) says nothing.
+    // Batch note, kept inside the collapsed Details like the traditional
+    // popup's batch/KV note: concurrency is Word500's batch-like serving
+    // knob (word500.json has no batch_size/kv_cache), and it only matters
+    // when comparing latencies. temp (1.0), top_p (0.95), loop_abort (10)
+    // and stop_reason (complete) are identical on every published run.
+    // A lower max_tokens is called out only when it actually bound
+    // (overall.truncated > 0); a cap that was never reached (e.g.
+    // Gemma3-1B at 24,576, answering in ~4 tokens) says nothing.
     const capBound = cfg.max_tokens !== 64000 && (res.overall?.truncated || 0) > 0;
-    const runNote = `${esc(run.run_id)} · concurrency ${cfg.concurrency ?? "—"}` +
-      (capBound ? ` · max_tokens ${cfg.max_tokens}` : "");
+    const batchParts = [`Batch size ${cfg.concurrency ?? "—"}`];
+    if (capBound) batchParts.push(`max_tokens ${cfg.max_tokens}`);
+    if (W500_KV_CACHE[model]) batchParts.push(`KV cache ${W500_KV_CACHE[model]}`);
+    const batchHtml = `<p class="bench-batch-note">${batchParts.join(" ")}.</p>`;
     modalBody.innerHTML =
-      `<div class="bench-model-notes-box"><strong>Run</strong><p>${runNote}</p></div>` +
+      chartHtml(model) +
+      `<details class="bench-detail-details"><summary class="bench-detail-summary"><span class="bench-detail-chevron" aria-hidden="true">▸</span> Details: (every attempt, tokens, thinking chars, latency, status)</summary>` +
+      batchHtml +
       `<div class="bm-modal-scroll"><table class="bench-detail-table w500-detail-table">
          <thead><tr><th>#</th><th>Guess</th><th>Answer</th><th>Correct</th><th>Tokens</th><th>Thinking chars</th><th>Latency (s)</th><th>Status</th></tr></thead>
-         <tbody>${perTestRows}</tbody></table></div>`;
+         <tbody>${perTestRows}</tbody></table></div></details>`;
     modal.classList.remove("hidden");
   }
   function closeModal() { modal.classList.add("hidden"); }
