@@ -58,6 +58,8 @@
     "gemma4-e4b": 8,
     "glm-5.3-flash": 320,
     "hy4-flash": 157,
+    // DeepSeek-V4.1-Flash: 552B backbone parameters (HF model card).
+    "deepseek-v4.1-flash": 552,
     // Hy4.1-Flash: same text architecture as Hy4-Flash (42 layers, 512 routed
     // experts, hidden 3072), so also 157B. Longer key than "hy4-flash", and
     // the dot in "hy4.1" means the plain "hy4-flash" entry never matches it.

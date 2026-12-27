@@ -622,9 +622,11 @@
     if (!entries.length) return;
     const first = entries.find((e) => e.model_notes) || entries[0];
     const batchEntry = entries.find((e) => e.batch_size != null);
-    const batchHtml = batchEntry
-      ? `<p class="bench-batch-note">Batch size ${batchEntry.batch_size}` +
-        `${batchEntry.reasoning_batch_size != null ? ` (reasoning benches ${batchEntry.reasoning_batch_size})` : ""}.</p>`
+    const kvEntry = entries.find((e) => e.kv_cache != null);
+    const batchHtml = batchEntry || kvEntry
+      ? `<p class="bench-batch-note">${batchEntry ? `Batch size ${batchEntry.batch_size}` +
+        `${batchEntry.reasoning_batch_size != null ? ` (reasoning benches ${batchEntry.reasoning_batch_size})` : ""}` : ""}` +
+        `${batchEntry && kvEntry ? " " : ""}${kvEntry ? `KV cache ${kvEntry.kv_cache}` : ""}.</p>`
       : "";
     modalTitle.textContent = model;
     const rowsHtml = entries
@@ -649,7 +651,7 @@
     modalBody.innerHTML =
       (first.model_notes ? `<div class="bench-model-notes-box"><strong>Model Notes</strong><p>${esc(first.model_notes)}</p></div>` : "") +
       chartHtml(model) +
-      `<details class="bench-detail-details"><summary class="bench-detail-summary"><span class="bench-detail-chevron" aria-hidden="true">▸</span> Details — samples, avg time, dates &amp; subsets</summary>` +
+      `<details class="bench-detail-details"><summary class="bench-detail-summary"><span class="bench-detail-chevron" aria-hidden="true">▸</span> Details: (samples, avg time, dates, subsets, etc.)</summary>` +
       batchHtml +
       `<div class="bm-modal-scroll"><table class="bench-detail-table"><thead><tr><th>Benchmark</th><th>Score</th><th>Samples</th><th>Avg time</th><th>Date</th><th>Notes</th></tr></thead><tbody>${rowsHtml}</tbody></table></div></details>`;
     modal.classList.remove("hidden");
