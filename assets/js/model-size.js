@@ -58,6 +58,10 @@
     "gemma4-e4b": 8,
     "glm-5.3-flash": 320,
     "hy4-flash": 157,
+    // Hy4.1-Flash: same text architecture as Hy4-Flash (42 layers, 512 routed
+    // experts, hidden 3072), so also 157B. Longer key than "hy4-flash", and
+    // the dot in "hy4.1" means the plain "hy4-flash" entry never matches it.
+    "hy4.1-flash": 157,
     "mistral-5-nano": 95,
     // Thinking Machines Inkling-2-Mini: 26.4B total / 3.4B active (5.4B once the
     // looped middle block runs). Total, the way LFM2.5-8B-A1B is sized at 8B.

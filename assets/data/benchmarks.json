@@ -3826,6 +3826,326 @@
     ]
   },
   {
+    "model": "Hy4.1-Flash-STQ-4bpw-Basalt",
+    "benchmark": "BFCL-v4",
+    "date": "2026-12-26T13:46:35",
+    "run": "gui-20261226-132944-001",
+    "notes": "",
+    "score": 0.8267,
+    "samples": 300,
+    "latency": 7.591,
+    "subsets": [
+      {
+        "name": "irrelevance",
+        "score": 0.82,
+        "samples": 50
+      },
+      {
+        "name": "live_multiple",
+        "score": 0.72,
+        "samples": 50
+      },
+      {
+        "name": "multi_turn_base",
+        "score": 0.78,
+        "samples": 50
+      },
+      {
+        "name": "multiple",
+        "score": 0.84,
+        "samples": 50
+      },
+      {
+        "name": "parallel",
+        "score": 0.86,
+        "samples": 50
+      },
+      {
+        "name": "simple_python",
+        "score": 0.94,
+        "samples": 50
+      }
+    ],
+    "batch_size": 8
+  },
+  {
+    "model": "Hy4.1-Flash-STQ-4bpw-Basalt",
+    "benchmark": "IFEval",
+    "date": "2026-12-26T13:56:47",
+    "run": "gui-20261226-132944-001",
+    "notes": "",
+    "score": 0.8,
+    "samples": 250,
+    "latency": 18.787,
+    "subsets": [
+      {
+        "name": "prompt_level_strict",
+        "score": 0.8,
+        "samples": 250
+      },
+      {
+        "name": "inst_level_strict",
+        "score": 0.8547,
+        "samples": 250
+      },
+      {
+        "name": "prompt_level_loose",
+        "score": 0.84,
+        "samples": 250
+      },
+      {
+        "name": "inst_level_loose",
+        "score": 0.884,
+        "samples": 250
+      }
+    ]
+  },
+  {
+    "model": "Hy4.1-Flash-STQ-4bpw-Basalt",
+    "benchmark": "MMLU-Pro",
+    "date": "2026-12-26T14:10:08",
+    "run": "gui-20261226-132944-001",
+    "notes": "",
+    "score": 0.8238,
+    "samples": 420,
+    "latency": 14.691,
+    "subsets": [
+      {
+        "name": "computer science",
+        "score": 0.9,
+        "samples": 30
+      },
+      {
+        "name": "math",
+        "score": 0.9667,
+        "samples": 30
+      },
+      {
+        "name": "chemistry",
+        "score": 0.9,
+        "samples": 30
+      },
+      {
+        "name": "engineering",
+        "score": 0.8,
+        "samples": 30
+      },
+      {
+        "name": "law",
+        "score": 0.7,
+        "samples": 30
+      },
+      {
+        "name": "biology",
+        "score": 0.9667,
+        "samples": 30
+      },
+      {
+        "name": "health",
+        "score": 0.7333,
+        "samples": 30
+      },
+      {
+        "name": "physics",
+        "score": 0.9333,
+        "samples": 30
+      },
+      {
+        "name": "business",
+        "score": 0.8667,
+        "samples": 30
+      },
+      {
+        "name": "philosophy",
+        "score": 0.8,
+        "samples": 30
+      },
+      {
+        "name": "economics",
+        "score": 0.9,
+        "samples": 30
+      },
+      {
+        "name": "other",
+        "score": 0.7,
+        "samples": 30
+      },
+      {
+        "name": "psychology",
+        "score": 0.8,
+        "samples": 30
+      },
+      {
+        "name": "history",
+        "score": 0.5667,
+        "samples": 30
+      }
+    ]
+  },
+  {
+    "model": "Hy4.1-Flash-STQ-4bpw-Basalt",
+    "benchmark": "Arena-Hard",
+    "date": "2026-12-26T15:00:45",
+    "run": "gui-20261226-132944-001",
+    "notes": "Deepseek-V4-Flash-0731 Judged",
+    "score": 0.9964,
+    "samples": 75,
+    "latency": null,
+    "subsets": [
+      {
+        "name": "winrate",
+        "score": 0.9964,
+        "samples": 75
+      }
+    ]
+  },
+  {
+    "model": "Hy4.1-Flash-STQ-4bpw-Basalt",
+    "benchmark": "HumanEval+",
+    "date": "2026-12-26T16:44:32",
+    "run": "gui-20261226-132944-001",
+    "notes": "",
+    "score": 0.8841,
+    "samples": 164,
+    "latency": 2.01,
+    "subsets": [
+      {
+        "name": "pass@1",
+        "score": 0.8841,
+        "samples": 164
+      }
+    ]
+  },
+  {
+    "model": "Hy4.1-Flash-STQ-4bpw-Basalt",
+    "benchmark": "MBPP+",
+    "date": "2026-12-26T17:05:01",
+    "run": "gui-20261226-132944-001",
+    "notes": "",
+    "score": 0.9471,
+    "samples": 378,
+    "latency": 24.84,
+    "subsets": [
+      {
+        "name": "pass@1",
+        "score": 0.9471,
+        "samples": 378
+      }
+    ]
+  },
+  {
+    "model": "Hy4.1-Flash-STQ-4bpw-Basalt",
+    "benchmark": "GPQA-Diamond",
+    "date": "2026-12-26T16:19:22",
+    "run": "gui-20261226-132944-001",
+    "notes": "",
+    "score": 0.8838,
+    "samples": 198,
+    "latency": 188.869,
+    "subsets": [
+      {
+        "name": "acc",
+        "score": 0.8838,
+        "samples": 198
+      }
+    ]
+  },
+  {
+    "model": "Hy4.1-Flash-STQ-4bpw-Basalt",
+    "benchmark": "AIME 2025",
+    "date": "2026-12-26T16:31:18",
+    "run": "gui-20261226-132944-001",
+    "notes": "",
+    "score": 0.9667,
+    "samples": 30,
+    "latency": 161.653,
+    "subsets": [
+      {
+        "name": "acc",
+        "score": 0.9667,
+        "samples": 30
+      }
+    ]
+  },
+  {
+    "model": "Hy4.1-Flash-STQ-4bpw-Basalt",
+    "benchmark": "AIME 2026",
+    "date": "2026-12-26T16:43:30",
+    "run": "gui-20261226-132944-001",
+    "notes": "",
+    "score": 0.9,
+    "samples": 30,
+    "latency": 165.33,
+    "subsets": [
+      {
+        "name": "acc",
+        "score": 0.9,
+        "samples": 30
+      }
+    ]
+  },
+  {
+    "model": "Hy4.1-Flash-STQ-4bpw-Basalt",
+    "benchmark": "LiveCodeBench v6",
+    "date": "2026-12-26T17:24:24",
+    "run": "gui-20261226-132944-001",
+    "notes": "",
+    "score": 0.93,
+    "samples": 100,
+    "latency": 84.447,
+    "subsets": [
+      {
+        "name": "release_v6",
+        "score": 0.93,
+        "samples": 100
+      }
+    ]
+  },
+  {
+    "model": "Hy4.1-Flash-STQ-4bpw-Basalt",
+    "benchmark": "SimpleQA",
+    "date": "2026-12-26T18:51:10",
+    "run": "gui-20261226-132944-001",
+    "notes": "",
+    "score": 0.296,
+    "samples": 250,
+    "latency": 163.403,
+    "subsets": [
+      {
+        "name": "is_correct",
+        "score": 0.296,
+        "samples": 250
+      },
+      {
+        "name": "is_incorrect",
+        "score": 0.68,
+        "samples": 250
+      },
+      {
+        "name": "is_not_attempted",
+        "score": 0.024,
+        "samples": 250
+      }
+    ]
+  },
+  {
+    "model": "Hy4.1-Flash-STQ-4bpw-Basalt",
+    "benchmark": "AA-LCR",
+    "date": "2026-12-26T19:20:02",
+    "run": "gui-20261226-132944-001",
+    "notes": "",
+    "score": 0.86,
+    "samples": 50,
+    "latency": 66.447,
+    "subsets": [
+      {
+        "name": "acc",
+        "score": 0.86,
+        "samples": 50
+      }
+    ]
+  },
+  {
     "model": "Inkling-2-Mini-NVFP4",
     "benchmark": "BFCL-v4",
     "date": "2026-12-12T15:01:31",
