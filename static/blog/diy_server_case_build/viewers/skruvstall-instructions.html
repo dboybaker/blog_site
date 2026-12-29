@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKRUVSTÄLL · assembly instructions</title>
+<style>
+  :root { --ink:#151515; --paper:#fbf9f4; --red:#c6222b; }
+  * { box-sizing:border-box; }
+  html { background:#ded9cf; }
+  body { margin:0; padding:26px 0 60px; font-family:"Noto Sans","Archivo","Helvetica Neue",Arial,sans-serif; color:var(--ink); }
+  .sheet { position:relative; width:1123px; height:794px; margin:0 auto 26px; background:var(--paper);
+           box-shadow:0 12px 34px rgba(0,0,0,.20); overflow:hidden; }
+  .sheet svg { display:block; }
+  .ink  { fill:none; stroke:var(--ink); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+  .thin { fill:none; stroke:var(--ink); stroke-width:1.3; stroke-linecap:round; stroke-linejoin:round; }
+  .hair { fill:none; stroke:#8b8378; stroke-width:1.2; stroke-dasharray:6 5; }
+  .solid{ fill:var(--paper); stroke:var(--ink); stroke-width:2.4; stroke-linejoin:round; }
+  .no   { stroke:var(--red); stroke-width:4; stroke-linecap:round; fill:none; }
+  .tick { stroke:var(--red); stroke-width:4.5; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+  text  { font-family:"Noto Sans","Archivo","Helvetica Neue",Arial,sans-serif; fill:var(--ink); }
+  .cap  { font-size:14px; font-weight:700; }
+  .sub  { font-size:12.5px; fill:#5f584d; }
+  .big  { font-size:18px; font-weight:800; }
+  .inv  { fill:var(--paper); }
+  @media print {
+    @page { size:A4 landscape; margin:0; }
+    html { background:#fff; }
+    body { padding:0; }
+    .sheet { width:297mm; height:210mm; margin:0; box-shadow:none; page-break-after:always; }
+    .sheet:last-of-type { page-break-after:auto; }
+    .noprint { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="noprint" style="width:1123px;margin:0 auto 18px;font-size:13px;color:#4a443b;line-height:1.5">
+  <b>SKRUVSTÄLL</b> — assembly instructions, stage 1 only. Print as A4 landscape, one sheet per page.
+  Every number is real; the man is not.
+</div>
+
+<div class="sheet" id="s0"></div>
+<div class="sheet" id="s1"></div>
+<div class="sheet" id="s2"></div>
+<div class="sheet" id="s3"></div>
+<div class="sheet" id="s4"></div>
+<div class="sheet" id="s5"></div>
+<div class="sheet" id="s6"></div>
+
+<script>
+const W = 1123, H = 794, SCALE = 0.5;          // 1 mm -> 0.5 px
+const S = mm => mm * SCALE;
+const D = (deg, len) => [Math.sin(deg * Math.PI / 180) * len, Math.cos(deg * Math.PI / 180) * len];
+
+/* ---------- svg helpers ---------- */
+function el(tag, attrs, kids) {
+  const a = Object.entries(attrs || {}).map(([k, v]) => `${k}="${v}"`).join(' ');
+  return `<${tag} ${a}>${(kids || []).join('')}</${tag}>`;
+}
+const g = (x, y, kids) => el('g', { transform: `translate(${Math.round(x)} ${Math.round(y)})` }, kids);
+const txt = (x, y, t, cls) => el('text', { x, y, class: cls ?? '' }, [t]);
+
+function badge(x, y, t, r = 17) {
+  return g(x, y, [el('circle', { cx: 0, cy: 0, r, fill: 'var(--paper)', stroke: 'var(--ink)', 'stroke-width': 2.6 }),
+    el('text', { x: 0, y: r * .38, 'text-anchor': 'middle', 'font-size': r * 1.05, 'font-weight': 700 }, [t])]);
+}
+function count(x, y, n) {
+  return g(x, y, [el('circle', { cx: 0, cy: 0, r: 15, fill: 'var(--ink)' }),
+    el('text', { x: 0, y: 5.5, 'text-anchor': 'middle', 'font-size': 14.5, 'font-weight': 700, class: 'inv' }, ['×' + n])]);
+}
+/* aluminium bar from its left end: front + top + end cap + slot marks */
+function bar(mm, o = {}) {
+  const L = S(mm), t = S(o.t ?? 20), d = S(o.d ?? 18);
+  return g(0, 0, [
+    el('path', { class: 'solid', d: `M0 0 H${L} V${t} H0 Z` }),
+    el('path', { class: 'solid', d: `M0 0 L${d} ${-d} H${L + d} L${L} 0 Z` }),
+    el('path', { class: 'solid', d: `M0 0 L${d} ${-d} V${t - d} L0 ${t} Z` }),
+    el('line', { class: 'thin', x1: L * .3, y1: t * .3, x2: L * .3, y2: t * .7 }),
+    el('line', { class: 'thin', x1: L * .7, y1: t * .3, x2: L * .7, y2: t * .7 })]);
+}
+/* cast corner gusset, one slot per face */
+function bracket(sc = 1) {
+  return el('g', { transform: `scale(${sc})` }, [
+    el('path', { class: 'solid', d: 'M0 0 H46 V14 H14 V46 H0 Z' }),
+    el('path', { class: 'thin', d: 'M14 14 L30 14 L14 30 Z' }),
+    el('rect', { class: 'thin', x: 25, y: 4, width: 15, height: 6, rx: 3 }),
+    el('rect', { class: 'thin', x: 4, y: 25, width: 6, height: 15, rx: 3 })]);
+}
+const tnut = (sc = 1) => el('g', { transform: `scale(${sc})` }, [
+  el('path', { class: 'solid', d: 'M0 0 h26 v11 h-26 z M10 -8 h6 v8 h-6 z' }),
+  el('circle', { class: 'thin', cx: 13, cy: 5.5, r: 3.4 })]);
+const screw = () => g(0, 0, [el('path', { class: 'solid', d: 'M0 0 h20 v7 h-20 z' }),
+  el('path', { class: 'solid', d: 'M20 -3.5 h6 v14 h-6 z' }), el('line', { class: 'thin', x1: 3, y1: 3.5, x2: 17, y2: 3.5 })]);
+const nut = () => g(0, 0, [el('path', { class: 'solid', d: 'M0 6 l5 -6 h9 l5 6 -5 6 h-9 z' }),
+  el('circle', { class: 'thin', cx: 9.5, cy: 6, r: 3.6 })]);
+const washer = () => g(0, 0, [el('circle', { class: 'solid', cx: 7, cy: 7, r: 7 }), el('circle', { class: 'thin', cx: 7, cy: 7, r: 3.2 })]);
+const hexkey = (sc = 1) => el('g', { transform: `scale(${sc})` }, [
+  el('path', { class: 'solid', d: 'M0 8 h34 v-8 h11 v19 h-11 v-3 h-34 z' })]);
+const saw = (sc = 1) => el('g', { transform: `scale(${sc})` }, [
+  el('path', { class: 'solid', d: 'M0 0 h72 v13 H0 z' }),
+  el('path', { class: 'thin', d: 'M4 13 l4.5 6 4.5 -6 4.5 6 4.5 -6 4.5 6 4.5 -6 4.5 6 4.5 -6 4.5 6 4.5 -6 4.5 6 4.5 -6 4.5 6 4.5 -6 4.5 6 4.5 -6 4.5 6 4.5 -6' }),
+  el('path', { class: 'solid', d: 'M72 -3 h19 v19 h-19 z' })]);
+const sq = (sc = 1) => el('g', { transform: `scale(${sc})` }, [el('path', { class: 'solid', d: 'M0 0 h58 v13 H13 v45 H0 z' })]);
+const tape = (sc = 1) => el('g', { transform: `scale(${sc})` }, [
+  el('rect', { class: 'solid', x: 0, y: 0, width: 32, height: 28, rx: 5 }),
+  el('path', { class: 'thin', d: 'M32 10 h92 v9 h-92 z' }),
+  el('path', { class: 'thin', d: 'M42 10 v5 M54 10 v5 M66 10 v5 M78 10 v5 M90 10 v5 M102 10 v5 M114 10 v5' })]);
+const mitre = (sc = 1) => el('g', { transform: `scale(${sc})` }, [
+  el('path', { class: 'solid', d: 'M0 30 h120 v10 H0 z' }),
+  el('path', { class: 'solid', d: 'M0 30 V0 h14 v30 M120 30 V0 h-14 v30' })]);
+
+function arrow(x1, y1, x2, y2, head = 9) {
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  return g(0, 0, [el('line', { class: 'ink', x1, y1, x2, y2 }),
+    el('path', { class: 'ink', d: `M${x2 - head * Math.cos(a - .42)} ${y2 - head * Math.sin(a - .42)} L${x2} ${y2} L${x2 - head * Math.cos(a + .42)} ${y2 - head * Math.sin(a + .42)}` })]);
+}
+const cross = (x, y, r) => g(x, y, [el('circle', { class: 'no', cx: 0, cy: 0, r }),
+  el('path', { class: 'no', d: `M${-r * .72} ${-r * .72} L${r * .72} ${r * .72}` }),
+  el('path', { class: 'no', d: `M${r * .72} ${-r * .72} L${-r * .72} ${r * .72}` })]);
+const check = (x, y, s = 1) => el('g', { transform: `translate(${x} ${y}) scale(${s})` }, [
+  el('rect', { class: 'ink', x: -22, y: -22, width: 44, height: 44, rx: 5 }),
+  el('path', { class: 'tick', d: 'M-11 1 l7 9 15 -19' })]);
+function dim(x1, y1, x2, y2, label, off = 0) {
+  const a = Math.atan2(y2 - y1, x2 - x1), nx = -Math.sin(a) * off, ny = Math.cos(a) * off;
+  const X1 = x1 + nx, Y1 = y1 + ny, X2 = x2 + nx, Y2 = y2 + ny, mx = (X1 + X2) / 2, my = (Y1 + Y2) / 2;
+  return g(0, 0, [
+    el('line', { class: 'thin', x1, y1, x2: X1, y2: Y1 }), el('line', { class: 'thin', x1: x2, y1: y2, x2: X2, y2: Y2 }),
+    el('line', { class: 'thin', x1: X1, y1: Y1, x2: mx - 22, y2: my }), el('line', { class: 'thin', x1: mx + 22, y1: my, x2: X2, y2: Y2 }),
+    el('line', { class: 'thin', x1: X1, y1: Y1 - 5, x2: X1, y2: Y1 + 5 }), el('line', { class: 'thin', x1: X2, y1: Y2 - 5, x2: X2, y2: Y2 + 5 }),
+    el('text', { x: mx, y: my + 5, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700 }, [label])]);
+}
+
+/* ---------- the man ---------- */
+/* Hip at (x,y). Angles in degrees from straight down; +ve tips toward +x. */
+function man(x, y, s = 1, pose = {}) {
+  const p = Object.assign({ torso: 0, head: 'flat', look: 0, arms: [12, -12], elbows: [0, 0], legs: [9, -9], knees: [0, 0] }, pose);
+  const T = Math.sin(p.torso * Math.PI / 180) * 10, sh = [T, -46], hx = T + p.look, hy = -65;
+  const k = [];
+  for (const [leg, knee] of [[p.legs[0], p.knees[0]], [p.legs[1], p.knees[1]]]) {
+    const [kx, ky] = D(leg + knee, 26), [fx, fy] = D(leg, 26);
+    k.push(el('path', { class: 'ink', d: `M0 0 l${kx.toFixed(1)} ${ky.toFixed(1)} l${fx.toFixed(1)} ${fy.toFixed(1)}` }));
+    k.push(el('path', { class: 'ink', d: `M${(kx + fx).toFixed(1)} ${(ky + fy).toFixed(1)} h11` }));
+  }
+  k.push(el('line', { class: 'ink', x1: 0, y1: 0, x2: sh[0], y2: sh[1] }));
+  for (const [arm, bent] of [[p.arms[0], p.elbows[0]], [p.arms[1], p.elbows[1]]]) {
+    const [ex, ey] = D(arm, 23), [qx, qy] = D(arm + bent, 21);
+    k.push(el('path', { class: 'ink', d: `M${sh[0]} ${sh[1]} l${ex.toFixed(1)} ${ey.toFixed(1)} l${qx.toFixed(1)} ${qy.toFixed(1)}` }));
+    k.push(el('circle', { class: 'solid', cx: sh[0] + ex + qx, cy: sh[1] + ey + qy, r: 4.3 }));
+  }
+  k.push(el('circle', { class: 'solid', cx: hx, cy: hy, r: 13.5 }));
+  k.push(el('circle', { cx: hx - 4.6, cy: hy - 2, r: 1.7, fill: 'var(--ink)' }));
+  k.push(el('circle', { cx: hx + 4.6, cy: hy - 2, r: 1.7, fill: 'var(--ink)' }));
+  if (p.head === 'oh') k.push(el('circle', { class: 'thin', cx: hx, cy: hy + 6, r: 3.2 }));
+  else k.push(el('path', { class: 'thin', d: { flat: `M${hx - 4.5} ${hy + 5.5} h9`, smile: `M${hx - 5} ${hy + 4} q5 5.5 10 0`,
+    frown: `M${hx - 5} ${hy + 8} q5 -5.5 10 0` }[p.head] }));
+  return el('g', { transform: `translate(${Math.round(x)} ${Math.round(y)}) scale(${s})` }, k);
+}
+const qmark = (x, y, s = 28) => el('text', { x, y, 'font-size': s, 'font-weight': 800 }, ['?']);
+
+/* the 12-edge frame, showing only the listed members */
+function frame(x, y, s, members, o = {}) {
+  const A = 170 * s, sk = 74 * s, C = 150 * s;
+  const p = (i, j, top) => [x + i * A + j * sk * .6, y - (top ? C : 0) - i * A * .16 - j * sk * .3];
+  const E = {
+    P1: [p(0, 0, 0), p(0, 0, 1)], P2: [p(1, 0, 0), p(1, 0, 1)], P3: [p(0, 1, 0), p(0, 1, 1)], P4: [p(1, 1, 0), p(1, 1, 1)],
+    D1: [p(0, 0, 1), p(0, 1, 1)], D2: [p(1, 0, 1), p(1, 1, 1)], D3: [p(0, 0, 0), p(0, 1, 0)], D4: [p(1, 0, 0), p(1, 1, 0)],
+    W1: [p(0, 0, 1), p(1, 0, 1)], W2: [p(0, 1, 1), p(1, 1, 1)], W3: [p(0, 0, 0), p(1, 0, 0)], W4: [p(0, 1, 0), p(1, 1, 0)]
+  };
+  const k = [], nodes = new Set();
+  for (const m of members) {
+    const e = E[m]; if (!e) continue;
+    k.push(el('line', { class: o.cls ?? 'ink', x1: e[0][0], y1: e[0][1], x2: e[1][0], y2: e[1][1] }));
+    for (const n of e) nodes.add(n.map(v => Math.round(v)).join(','));
+  }
+  for (const n of nodes) { const [nx, ny] = n.split(',').map(Number);
+    k.push(el('circle', { cx: nx, cy: ny, r: 3.6, fill: 'var(--paper)', stroke: 'var(--ink)', 'stroke-width': 2.2 })); }
+  return g(0, 0, k);
+}
+const ALL = ['P1', 'P2', 'P3', 'P4', 'D1', 'D2', 'D3', 'D4', 'W1', 'W2', 'W3', 'W4'];
+
+/* ---------- sheets ---------- */
+const sheets = {};
+const put = (id, kids) => { sheets[id] = kids; };
+
+/* ---- 0 · cover ---- */
+put('s0', [
+  el('text', { x: 62, y: 168, 'font-size': 66, 'font-weight': 800, 'letter-spacing': -3 }, ['SKRUVSTÄLL']),
+  el('text', { x: 64, y: 198, 'font-size': 14, 'letter-spacing': 3.4, class: 'sub' }, ['ALUMINIUM FRAME · 2020 PROFILE · STAGE 1']),
+  el('text', { x: 64, y: 250, class: 'big' }, ['500 × 500 × 240 mm']),
+  el('text', { x: 64, y: 278, class: 'cap' }, ['12 delar · 24 hörnvinklar · 48 skruvar · 1 nyckel']),
+  el('text', { x: 64, y: 302, class: 'sub' }, ['12 parts · 24 brackets · 48 screws · 1 key']),
+  el('text', { x: 64, y: 356, class: 'sub' }, ['Read sheets 1 to 6 in order.']),
+  el('text', { x: 64, y: 378, class: 'cap' }, ['One step cannot be undone.']),
+  frame(690, 560, 1.15, ALL, {}),
+  man(200, 640, 1.5, { arms: [158, 14], elbows: [10, -6], legs: [13, -13], head: 'smile' }),
+  el('text', { x: 64, y: 716, class: 'sub' }, ['Design: your bench.  Illustrations: drawn with a ruler, deliberately.'])
+]);
+
+/* ---- 1 · the bag ---- */
+put('s1', [
+  (() => {
+    const k = [];
+    [['STOLP', 500, 208], ['DJUPRÄLL', 460, 300], ['BREDRÄLL', 200, 392], ['SPARRÄLL', 200, 470]].forEach(([name, mm, y], i) => {
+      k.push(g(130, y, [bar(mm)]));
+      k.push(txt(130, y - 18, name, 'cap'));
+      if (i < 3) k.push(dim(130, y + 10, 130 + S(mm), y + 10, String(mm), 28));
+      k.push(count(130 + S(mm) + 58, y + 2, 4));
+    });
+    k.push(txt(130 + S(200) + 92, 476, 'same length · not on tonight', 'sub'));
+    [[bracket(1), 'HÖRNVRARE', 24], [screw(), 'SKRUV M5', 48], [nut(), 'MUTT', 48], [washer(), 'BRICKA', 48], [hexkey(1), 'UNBRACO', 1]]
+      .forEach(([glyph, name, n], i) => {
+        const x = 130 + i * 196;
+        k.push(g(x, 560, [glyph])); k.push(count(x + 70, 570, n)); k.push(txt(x, 622, name, 'cap'));
+      });
+    k.push(el('rect', { class: 'ink', x: 130, y: 648, width: 860, height: 96, rx: 5 }));
+    k.push(txt(152, 678, 'YOU ALSO NEED', 'cap'));
+    k.push(g(152, 702, [saw(.78)]));
+    k.push(g(258, 692, [sq(.68)]));
+    k.push(g(336, 700, [tape(.68)]));
+    k.push(g(440, 700, [mitre(.55)]));
+    k.push(g(556, 720, [man(0, 0, .56, { arms: [-18, 18], elbows: [26, -10], legs: [12, -12], head: 'flat' })]));
+    k.push(txt(616, 728, 'a second pair of hands, for sheet 5', 'sub'));
+    return k;
+  })()
+]);
+
+/* ---- 2 · the four cuts ---- */
+put('s2', [
+  (() => {
+    const k = [], FLOOR = 486, TOP = 404;
+    k.push(badge(120, 200, '1'));
+    k.push(txt(120, 244, 'FOUR BARS CHANGE LENGTH', 'cap'));
+    k.push(el('path', { class: 'ink', d: `M180 ${TOP} H840` }));
+    k.push(el('path', { class: 'ink', d: `M214 ${TOP} V${FLOOR - 6} M806 ${TOP} V${FLOOR - 6}` }));
+    k.push(el('path', { class: 'hair', d: `M150 ${FLOOR} H920` }));
+    k.push(g(300, TOP - 10, [bar(500)]));
+    const cut = 300 + S(460);
+    k.push(el('path', { class: 'no', d: `M${cut} ${TOP - 24} V${TOP + 18}`, 'stroke-width': 3.4 }));
+    k.push(dim(300, TOP - 10, cut, TOP - 10, '460', -58));
+    k.push(txt(cut + 16, TOP - 40, 'off', 'sub'));
+    k.push(txt(862, TOP - 6, '× 4', 'big'));
+    /* the man, sawing */
+    k.push(man(226, 434, 1, { torso: 8, arms: [66, 76], elbows: [26, 22], legs: [20, -14], knees: [16, -6], head: 'flat' }));
+    k.push(g(268, 376, [saw(.82)]));
+    k.push(el('path', { class: 'hair', d: 'M300 352 q28 -14 56 0' }));
+    k.push(el('path', { class: 'thin', d: 'M348 346 l8 6 -8 6' }));
+    k.push(g(668, TOP - 8, [bar(40)]));
+    k.push(txt(668, TOP + 44, 'bin', 'sub'));
+    /* rules */
+    k.push(badge(120, 552, '2'));
+    k.push(el('rect', { class: 'ink', x: 158, y: 518, width: 452, height: 128, rx: 5 }));
+    k.push(el('line', { class: 'thin', x1: 158, y1: 580, x2: 610, y2: 580 }));
+    k.push(txt(182, 558, 'CUT TO 461. FILE TO 460.', 'big'));
+    k.push(txt(182, 576, 'the saw is not the measuring tool', 'sub'));
+    k.push(txt(182, 612, 'ALL FOUR FROM ONE FENCE.', 'big'));
+    k.push(txt(182, 630, 'then they cannot disagree', 'sub'));
+    /* matched vs one at a time */
+    k.push(badge(688, 552, '3'));
+    const cmp = (x, ys, lens) => lens.forEach((mm, i) => k.push(g(x, ys[i], [el('g', { transform: 'scale(.42)' }, [bar(mm)])])));
+    k.push(txt(712, 546, 'one at a time', 'cap'));
+    cmp(712, [566, 604, 642], [452, 466, 449]);
+    k.push(cross(792, 604, 54));
+    k.push(txt(712, 690, 'a box with a lean in it', 'sub'));
+    k.push(txt(908, 546, 'all four matched', 'cap'));
+    cmp(908, [566, 604, 642], [460, 460, 460]);
+    k.push(check(1044, 604, .9));
+    return k;
+  })()
+]);
+
+/* ---- 3 · the nuts ---- */
+put('s3', [
+  (() => {
+    const k = [];
+    k.push(badge(120, 196, '1'));
+    k.push(g(240, 218, [el('path', { class: 'solid', d: 'M0 0 l34 -20 h430 v48 l-34 20 H0 Z M0 0 v48 M34 -20 v48' }),
+      el('line', { class: 'thin', x1: 34, y1: 10, x2: 464, y2: 10 })]));
+    k.push(g(126, 232, [tnut(1.15)]));
+    k.push(arrow(174, 240, 244, 240));
+    k.push(txt(240, 314, '4 NUTS PER BAR · 2 AT EACH END', 'cap'));
+    k.push(txt(240, 354, '48 NUTS. ALL OF THEM. NOW.', 'big'));
+    k.push(count(566, 348, 48));
+    /* closed box, too late */
+    k.push(badge(120, 476, '2'));
+    k.push(frame(210, 664, .8, ALL, {}));
+    k.push(g(302, 704, [tnut(1)]));
+    k.push(arrow(270, 744, 322, 710));
+    k.push(cross(352, 704, 62));
+    k.push(txt(456, 710, 'TOO LATE', 'cap'));
+    k.push(txt(456, 732, 'a closed box has no open ends', 'sub'));
+    /* the man, realising */
+    k.push(el('path', { class: 'hair', d: 'M540 536 H700' }));
+    k.push(man(616, 478, 1.05, { arms: [-152, 152], elbows: [4, 4], legs: [11, -11], head: 'oh' }));
+    k.push(qmark(656, 396));
+    /* test fit */
+    k.push(badge(782, 476, '3'));
+    k.push(g(822, 520, [el('path', { class: 'solid', d: 'M0 0 h168 v40 h-168 z M0 0 l20 -14 h168 v14 M168 0 l20 -14' })]));
+    k.push(g(842, 536, [tnut(1)]));
+    k.push(arrow(884, 608, 862, 564));
+    k.push(txt(822, 642, 'TEST ONE NUT', 'cap'));
+    k.push(txt(822, 664, 'while a bar is still loose', 'sub'));
+    k.push(check(1040, 528, .9));
+    return k;
+  })()
+]);
+
+/* ---- 4 · the corners ---- */
+put('s4', [
+  (() => {
+    const k = [], X = 400, Y = 400;
+    k.push(g(X, Y, [
+      g(0, 0, [el('path', { class: 'solid', d: 'M0 -244 h46 v318 h-46 z M0 -244 l22 -16 h46 l-22 16 M46 -244 l22 -16 v318 l-22 16' }),
+        el('line', { class: 'thin', x1: 14, y1: -232, x2: 14, y2: 62 }), el('line', { class: 'thin', x1: 32, y1: -232, x2: 32, y2: 62 })]),
+      g(46, -244, [el('path', { class: 'solid', d: 'M0 0 h296 v46 H0 z M0 0 l22 -16 h296 l-22 16 M296 0 l22 -16 v46 l-22 16' }),
+        el('line', { class: 'thin', x1: 26, y1: 14, x2: 282, y2: 14 })]),
+      g(46, -198, [el('path', { class: 'solid', d: 'M0 0 h296 v46 H0 z M0 0 l-22 36 h296 l22 -36' }),
+        el('line', { class: 'thin', x1: 8, y1: 30, x2: 284, y2: 30 })])
+    ]));
+    [['A', X - 74, Y - 170, 0], ['B', X + 108, Y - 296, 90], ['C', X + 158, Y - 122, 180]].forEach(([t, bx, by, rot]) =>
+      k.push(g(bx, by, [el('g', { transform: `rotate(${rot})` }, [bracket(1.3)]), badge(70, -20, t, 16)])));
+    k.push(badge(120, 206, '1'));
+    k.push(txt(120, 250, 'THREE BRACKETS', 'cap'));
+    k.push(txt(120, 272, 'one across each pair of', 'sub'));
+    k.push(txt(120, 292, 'neighbours. None touch.', 'sub'));
+    k.push(count(152, 340, 24));
+    k.push(badge(120, 528, '2'));
+    k.push(txt(162, 530, '8 corners × 3 = 24', 'big'));
+    k.push(txt(162, 560, '24 × 2 faces = 48', 'big'));
+    k.push(txt(162, 590, 'the bag holds 30 · 60', 'big'));
+    k.push(txt(162, 618, '6 brackets and 12 screws spare', 'sub'));
+    k.push(badge(620, 528, '3'));
+    k.push(g(664, 544, [bracket(1.55)]));
+    k.push(arrow(708, 612, 776, 612));
+    k.push(arrow(674, 624, 674, 668));
+    k.push(txt(714, 636, 'the slot runs ALONG', 'sub'));
+    k.push(txt(714, 672, 'the member. It slides.', 'sub'));
+    k.push(txt(664, 708, 'across the face: centred, always', 'sub'));
+    k.push(badge(900, 528, '4'));
+    k.push(g(938, 560, [bracket(1.05), g(50, 24, [bracket(1.05)])]));
+    k.push(cross(988, 580, 64));
+    k.push(txt(912, 676, 'two is not a corner', 'sub'));
+    k.push(man(948, 714, .7, { arms: [-146, 150], elbows: [6, 6], legs: [10, -10], head: 'oh' }));
+    return k;
+  })()
+]);
+
+/* ---- 5 · the box ---- */
+put('s5', [
+  (() => {
+    const k = [];
+    [['ONE PORTAL', ['P1', 'P2', 'W1']], ['ONE FOOT', ['P1', 'P2', 'W1', 'W3']],
+     ['SECOND PORTAL', ['P1', 'P2', 'W1', 'W3', 'P3', 'P4', 'W2']],
+     ['LAY IT DOWN', ['P1', 'P2', 'W1', 'W3', 'P3', 'P4', 'W2', 'D3', 'D4']], ['LAST TWO', ALL]]
+      .forEach(([label, members], i) => {
+        const x = 108 + i * 204;
+        k.push(frame(x, 320, .62, members, {}));
+        k.push(badge(x + 74, 396, String(i + 1), 15));
+        k.push(txt(x + 2, 432, label, 'sub'));
+        if (i < 4) k.push(arrow(x + 172, 296, x + 198, 296, 8));
+      });
+    k.push(badge(120, 534, '6'));
+    k.push(txt(162, 530, 'TIGHTEN NOTHING UNTIL ALL 12 BARS ARE ON', 'cap'));
+    k.push(txt(162, 554, 'the frame has to find itself first. Hand-tight — a nudge past snug.', 'sub'));
+    k.push(man(224, 686, 1, { torso: 8, arms: [70, 58], elbows: [30, 26], legs: [22, -16], knees: [18, -8], head: 'flat' }));
+    k.push(g(266, 646, [hexkey(.95)]));
+    k.push(man(366, 690, 1, { torso: -6, arms: [86, 96], elbows: [-10, 8], legs: [16, -18], knees: [10, -6], head: 'flat' }));
+    k.push(g(396, 654, [bar(120, { t: 12, d: 10 })]));
+    k.push(badge(640, 534, '7'));
+    k.push(g(716, 586, [el('path', { class: 'ink', d: 'M-34 0 A34 34 0 1 1 26 22' }), el('path', { class: 'ink', d: 'M18 10 l9 13 -15 3' })]));
+    k.push(txt(768, 580, '4–5 N·m', 'big'));
+    k.push(txt(768, 602, 'hand-tight, then a nudge', 'sub'));
+    k.push(el('line', { class: 'thin', x1: 640, y1: 662, x2: 900, y2: 662 }));
+    k.push(el('line', { class: 'thin', x1: 640, y1: 692, x2: 900, y2: 692 }));
+    k.push(el('path', { class: 'solid', d: 'M712 654 h44 v32 h-44 z' }));
+    k.push(cross(734, 662, 28));
+    k.push(txt(920, 666, 'the grooves make', 'sub'));
+    k.push(txt(920, 684, 'it look proud', 'sub'));
+    k.push(txt(640, 730, 'the screw pulls it flat. Do not chase the gap.', 'sub'));
+    return k;
+  })()
+]);
+
+/* ---- 6 · make it square ---- */
+put('s6', [
+  (() => {
+    const k = [];
+    k.push(badge(120, 206, '1'));
+    k.push(frame(200, 560, 1.05, ALL, {}));
+    const A = 170 * 1.05, sk = 74 * 1.05, C = 150 * 1.05;
+    const p = (i, j, top) => [200 + i * A + j * sk * .6, 560 - (top ? C : 0) - i * A * .16 - j * sk * .3];
+    k.push(el('line', { class: 'hair', x1: p(0, 0, 1)[0], y1: p(0, 0, 1)[1], x2: p(1, 1, 0)[0], y2: p(1, 1, 0)[1] }));
+    k.push(el('line', { class: 'hair', x1: p(0, 0, 0)[0], y1: p(0, 0, 0)[1], x2: p(1, 1, 1)[0], y2: p(1, 1, 1)[1] }));
+    k.push(txt(452, 296, '707', 'big'));
+    k.push(txt(452, 316, 'both of them', 'sub'));
+    k.push(dim(p(0, 0, 1)[0], p(0, 0, 1)[1], p(1, 0, 1)[0], p(1, 0, 1)[1], '500', -42));
+    k.push(dim(p(1, 0, 1)[0], p(1, 0, 1)[1], p(1, 1, 1)[0], p(1, 1, 1)[1], '460', 36));
+    k.push(dim(p(1, 1, 0)[0], p(1, 1, 0)[1], p(1, 1, 1)[0], p(1, 1, 1)[1], '240', 42));
+    k.push(badge(120, 620, '2'));
+    k.push(man(200, 698, 1, { torso: 4, arms: [62, 78], elbows: [24, 18], legs: [14, -14], head: 'flat' }));
+    k.push(g(240, 628, [tape(.86)]));
+    k.push(el('rect', { class: 'ink', x: 700, y: 158, width: 316, height: 176, rx: 5 }));
+    k.push(el('line', { class: 'thin', x1: 700, y1: 216, x2: 1016, y2: 216 }));
+    k.push(el('line', { class: 'thin', x1: 700, y1: 274, x2: 1016, y2: 274 }));
+    k.push(txt(724, 190, 'OUTSIDE 500 · 500 · 240', 'cap'));
+    k.push(txt(724, 208, 'within 1.5 mm each', 'sub'));
+    k.push(txt(724, 248, 'DIAGONALS 707 · 707', 'cap'));
+    k.push(txt(724, 266, 'within 2 mm of each other', 'sub'));
+    k.push(txt(724, 306, 'RAIL SPREAD ≤ 0.5', 'cap'));
+    k.push(badge(712, 392, '3'));
+    k.push(frame(748, 560, .48, ALL, {}));
+    k.push(txt(748, 604, 'this', 'cap'));
+    k.push(check(900, 520, .8));
+    k.push(badge(944, 392, '4'));
+    k.push(el('path', { class: 'ink', d: 'M962 556 l116 -30 v-110 l-116 22 z M962 556 v-118 M1078 526 v-110 M962 438 l116 -22' }));
+    k.push(cross(1020, 476, 66));
+    k.push(txt(968, 604, 'not this', 'cap'));
+    k.push(g(486, 700, [el('path', { class: 'ink', d: 'M0 0 h110 M0 11 h110 M0 22 h110 M0 33 h110' })]));
+    k.push(count(634, 716, 4));
+    k.push(txt(664, 722, 'SPARA TILL STEG 4 — these four stay off tonight', 'sub'));
+    return k;
+  })()
+]);
+
+/* ---------- render ---------- */
+const heads = { s0: [''], s1: ['THE BAG'], s2: ['THE FOUR CUTS'], s3: ['THE NUTS'], s4: ['THE CORNERS'], s5: ['THE BOX'], s6: ['MAKE IT SQUARE'] };
+const foot = { s0: ['art. 460/200 · 24×48 · rev 1'], s1: ['12 delar · 48 skruvar · 1 nyckel'], s2: ['only four bars change length'],
+  s3: ['this step cannot be undone'], s4: ['three brackets, never two'], s5: ['five moves, nothing tight'], s6: ['then stop'] };
+for (const id of Object.keys(sheets)) {
+  const n = Number(id.slice(1));
+  const svg = el('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img',
+    'aria-label': 'SKRUVSTÄLL assembly sheet ' + (n + 1) }, [
+    el('rect', { x: 0, y: 0, width: W, height: H, fill: 'var(--paper)' }),
+    ...(heads[id][0] ? [el('text', { x: 60, y: 128, 'font-size': 36, 'font-weight': 800 }, [heads[id][0]]),
+      el('text', { x: 62, y: 152, 'font-size': 11.5, 'letter-spacing': 2.6, class: 'sub' }, ['STAGE 1 · SHEET ' + n])] : []),
+    ...sheets[id],
+    el('line', { x1: 0, y1: H - 36, x2: W, y2: H - 36, stroke: 'var(--ink)', 'stroke-width': 2 }),
+    el('text', { x: 22, y: H - 13, 'font-size': 12.5, 'font-weight': 700 }, ['SKRUVSTÄLL']),
+    el('text', { x: 152, y: H - 13, 'font-size': 12.5, class: 'sub' }, [foot[id][0]]),
+    el('text', { x: W - 22, y: H - 13, 'font-size': 12.5, 'font-weight': 700, 'text-anchor': 'end' }, [String(n + 1).padStart(2, '0') + ' / 07'])
+  ]);
+  document.getElementById(id).innerHTML = svg;
+}
+</script>
+</body>
+</html>

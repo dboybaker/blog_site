@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LLM rig · Stage 1 — the 2020 frame</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="frame-build-sheet_files/css2_1B09.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#EDF1EC; --grid:#D7DFD8; --ink:#1B2937; --line:#2E5C89; --muted:#58697A;
+  --alu:#A9B8C6; --alu-fill:rgba(150,170,190,.34); --cut:#FBFCFA;
+  --post:#5C7FA3; --amber:#C79A2C; --green:#4E9E7A; --brk:#8A93A0;
+  --cold:#2A83B6; --hot:#C4432F; --rule:#B9C6CF;
+  --body:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --narrow:"Archivo Narrow","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#11202E; --grid:#1A2E41; --ink:#E3ECF4; --line:#8DBBE4; --muted:#9DB0C1;
+    --alu:#8FA3B5; --alu-fill:rgba(150,170,190,.16); --cut:#11202E;
+    --post:#7FA6CC; --amber:#E0B84A; --green:#6FC3A0; --brk:#B4BEC9;
+    --cold:#5CB3E6; --hot:#F0765F; --rule:#2B4258;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#11202E; --grid:#1A2E41; --ink:#E3ECF4; --line:#8DBBE4; --muted:#9DB0C1;
+  --alu:#8FA3B5; --alu-fill:rgba(150,170,190,.16); --cut:#11202E;
+  --post:#7FA6CC; --amber:#E0B84A; --green:#6FC3A0; --brk:#B4BEC9;
+  --cold:#5CB3E6; --hot:#F0765F; --rule:#2B4258;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0; color:var(--ink); font:16px/1.55 var(--body);
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px, transparent 1px),linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:24px 24px;
+}
+main{max-width:1060px; margin:0 auto; padding:24px 18px 72px}
+h1{font:700 clamp(2rem,6vw,3.3rem)/1.03 var(--narrow); letter-spacing:-.01em; margin:0 0 6px}
+h2{font:700 1.7rem/1.1 var(--narrow); margin:56px 0 8px; padding-top:10px; border-top:2px solid var(--ink)}
+h3{font:600 1.15rem/1.2 var(--narrow); margin:22px 0 6px}
+p{max-width:72ch; margin:0 0 12px}
+.lede{color:var(--muted); max-width:66ch}
+a{color:var(--line)}
+.small{font:500 .88rem/1.4 var(--narrow); color:var(--muted)}
+
+/* title block */
+.titleblock{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border:2px solid var(--ink); margin:18px 0 12px; background:var(--paper)}
+.titleblock div{padding:8px 10px; border-right:1px solid var(--ink)}
+.titleblock div:last-child{border-right:0}
+.titleblock span{display:block; font:500 .78rem/1.2 var(--narrow); color:var(--muted)}
+.titleblock b{font:700 1.05rem/1.25 var(--narrow)}
+@media (max-width:640px){
+  .titleblock{grid-template-columns:1fr 1fr}
+  .titleblock div:nth-child(2){border-right:0}
+  .titleblock div:nth-child(-n+2){border-bottom:1px solid var(--ink)}
+}
+
+/* stage chips */
+.stages{display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 0}
+.chip{font:600 .78rem/1 var(--narrow); border:1.5px solid var(--rule); border-radius:99px; padding:7px 11px; color:var(--muted)}
+.chip.now{background:var(--ink); border-color:var(--ink); color:var(--paper)}
+.kpis{display:flex; flex-wrap:wrap; gap:10px 30px; margin:14px 0 0; font:600 .84rem/1.2 var(--narrow); color:var(--muted)}
+.kpis b{display:block; color:var(--ink); font-size:1.5rem; font-weight:700; letter-spacing:-.01em}
+
+/* model */
+.model-wrap{border:2px solid var(--ink); background:var(--paper); position:relative; margin-top:12px}
+#model{width:100%; height:min(70vh,540px); touch-action:none; cursor:grab; display:block}
+#model:active{cursor:grabbing}
+.controls{display:flex; flex-wrap:wrap; gap:8px; padding:10px; border-top:1px solid var(--ink)}
+button{font:600 .95rem/1 var(--narrow); color:var(--ink); background:transparent; border:1.5px solid var(--ink); padding:9px 12px; border-radius:3px; cursor:pointer; min-height:40px}
+button[aria-pressed="true"]{background:var(--ink); color:var(--paper)}
+button:focus-visible{outline:3px solid var(--line); outline-offset:2px}
+.hint{font:500 .85rem/1.3 var(--narrow); color:var(--muted); margin-left:auto; align-self:center}
+.legend{display:flex; flex-wrap:wrap; gap:6px 16px; padding:10px; border-top:1px solid var(--ink); font:500 .9rem/1.2 var(--narrow)}
+.legend i{display:inline-block; width:12px; height:12px; margin-right:6px; vertical-align:-1px; border:1px solid var(--ink)}
+.fallback{padding:40px 16px; text-align:center; color:var(--muted)}
+
+/* drawings */
+.scroll{overflow-x:auto}
+figure{margin:0}
+.sheet{border:1.5px solid var(--ink); background:var(--paper); padding:12px 12px 6px}
+.sheet svg{display:block; width:100%; height:auto}
+figcaption{font:500 .92rem/1.35 var(--narrow); color:var(--muted); margin-top:6px}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+.three{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+
+svg text{font-family:var(--narrow)}
+.alu{fill:var(--alu-fill); stroke:var(--ink); stroke-width:1.5}
+.post{fill:rgba(92,127,163,.42); stroke:var(--ink); stroke-width:1.5}
+.cut{fill:rgba(199,154,44,.42); stroke:var(--ink); stroke-width:1.5}
+.rail{fill:rgba(78,158,122,.40); stroke:var(--ink); stroke-width:1.5}
+.brk{fill:var(--hot); stroke:var(--ink); stroke-width:1; opacity:.85}
+.dim{stroke:var(--line); stroke-width:1; fill:none}
+.dimt{fill:var(--line); font-size:12px; font-weight:600}
+.lbl{fill:var(--ink); font-size:12px; font-weight:600}
+.lbls{fill:var(--muted); font-size:10.5px}
+.bub{fill:var(--paper); stroke:var(--line); stroke-width:1.2}
+.bubt{fill:var(--line); font-size:11px; font-weight:700}
+.ghost{fill:none; stroke:var(--line); stroke-width:1.1; stroke-dasharray:5 4}
+.f3{stroke:var(--ink); stroke-width:1}
+
+/* tables */
+table{border-collapse:collapse; width:100%; font-size:.93rem}
+th,td{text-align:left; vertical-align:top; padding:7px 8px; border-bottom:1px solid var(--rule)}
+th{font:600 .9rem/1.2 var(--narrow); color:var(--muted); border-bottom:1.5px solid var(--ink)}
+td.k{font:700 1rem/1.2 var(--narrow); color:var(--line); width:34px; white-space:nowrap}
+td.num{white-space:nowrap; font-variant-numeric:tabular-nums}
+tr.hi td{background:rgba(199,154,44,.13)}
+.tot td{font-weight:700; border-top:1.5px solid var(--ink); border-bottom:0}
+.swatch{display:inline-block; width:11px; height:11px; border:1px solid var(--ink); vertical-align:-1px; margin-right:7px}
+
+/* record inputs */
+input[type=text]{font:600 .95rem/1.2 var(--narrow); color:var(--ink); background:var(--cut); border:1.5px solid var(--rule); border-radius:3px; padding:5px 7px; width:100%; min-width:72px}
+input[type=text]:focus{outline:2px solid var(--line); outline-offset:1px}
+.verdict{font:700 1rem/1.3 var(--narrow)}
+.verdict.ok{color:var(--green)} .verdict.bad{color:var(--hot)}
+
+/* checklists */
+ol.steps{padding-left:0; max-width:none; list-style:none; margin:0}
+ol.steps li{margin-bottom:9px; border-bottom:1px dashed var(--rule); padding-bottom:9px}
+ol.steps li:last-child{border-bottom:0}
+label.chk{display:flex; gap:10px; align-items:flex-start}
+label.chk input{margin-top:4px; width:17px; height:17px; flex:0 0 auto; accent-color:var(--line)}
+label.chk b{font-family:var(--narrow)}
+.t{font:600 .82rem/1.2 var(--narrow); color:var(--muted); white-space:nowrap; margin-left:auto; padding-left:12px}
+.note{border-left:3px solid var(--hot); padding:6px 12px; margin:14px 0; max-width:74ch}
+.note.k{border-left-color:var(--line)}
+.flash{font:600 .9rem/1.3 var(--narrow); color:var(--green); min-height:1.3em; margin-top:6px}
+.wrap{max-width:74ch}
+
+@media print{
+  body{background:#fff}
+  .model-wrap,.controls,.legend,#model,.noprint,button{display:none!important}
+  main{max-width:none; padding:0}
+  h2{margin:22px 0 6px; break-after:avoid}
+  .sheet,table{break-inside:avoid}
+  *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Stage 1 · The 2020 frame</h1>
+  <p class="lede">One box, twelve edges, twenty-four brackets. This page is the whole frame stage: what to cut, where every bracket goes, the assembly order that keeps each joint reachable, and boxes to write the measured numbers into once it's square. Nothing here assumes panels — those are stages 4–6.</p>
+
+  <div class="titleblock" role="group" aria-label="Frame title block">
+    <div><span>Outside size</span><b>500 × 500 × 240 mm</b></div>
+    <div><span>Inside size</span><b>460 × 460 × 200 mm</b></div>
+    <div><span>Frame</span><b>2020 V-slot, black</b></div>
+    <div><span>Squared diagonal</span><b>707 mm</b></div>
+  </div>
+
+  <div class="stages" aria-label="Build phases">
+    <span class="chip now">1 · Frame (tonight)</span>
+    <span class="chip">2 · Dry fit</span>
+    <span class="chip">3 · Updated drawings</span>
+    <span class="chip">4 · Interior</span>
+    <span class="chip">5 · Panels</span>
+    <span class="chip">6 · Fans &amp; filters</span>
+    <span class="chip">7 · Install &amp; test</span>
+    <span class="chip">8 · Finishing</span>
+  </div>
+
+  <div class="kpis">
+    <div><b>12</b>edges</div>
+    <div><b>4</b>bars to cut</div>
+    <div><b>24</b>brackets used</div>
+    <div><b>48</b>fasteners</div>
+    <div><b>6 + 12</b>brackets / nuts spare</div>
+    <div><b>2.5 h</b>bench time</div>
+  </div>
+
+  <h2>Frame model</h2>
+  <p>The four amber bars are the only ones you cut. Everything else goes on as it came out of the box.</p>
+  <div class="model-wrap">
+    <canvas id="model" aria-label="3D model of the 2020 frame. Drag to rotate, pinch or scroll to zoom." width="2040" height="1080"></canvas>
+    <div class="controls">
+      <button id="bFrame" aria-pressed="false">Frame: solid</button>
+      <button id="bBrk" aria-pressed="true">Brackets</button>
+      <button id="bExplode" aria-pressed="false">Explode</button>
+      <button id="bLabels" aria-pressed="true">Labels</button>
+      <button id="bPlanes" aria-pressed="true">Panel planes</button>
+      <button id="bReset">Reset view</button>
+      <span class="hint">Drag to rotate, pinch or scroll to zoom</span>
+    </div>
+    <div class="legend" aria-label="Legend">
+      <span><i style="background:var(--post)"></i>Posts ×4 · 500 mm, uncut</span>
+      <span><i style="background:var(--amber)"></i>Depth rails ×4 · <b>cut to 460</b></span>
+      <span><i style="background:var(--green)"></i>Width rails ×4 · 200 mm, uncut</span>
+      <span><i style="background:var(--brk)"></i>Corner brackets ×24 (drawn as simple angles)</span>
+      <span><i style="background:rgba(150,170,190,.4)"></i>Future panel faces</span>
+    </div>
+  </div>
+
+  <h2>What changed from the plywood drawings</h2>
+  <p>The old page still owns the layout and the airflow. Only the structure and the depth moved.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th></th><th>Plywood rev A</th><th>This build</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td class="k">X</td><td class="num">457 inside (18″)</td><td class="num">460 inside</td><td>+3 mm. Positions along the board carry over almost unchanged.</td></tr>
+      <tr><td class="k">Y</td><td class="num">457 inside (18″)</td><td class="num">460 inside</td><td>+3 mm. Slot heights and the CPU centre still read the same.</td></tr>
+      <tr><td class="k">Z</td><td class="num">178 inside (7″)</td><td class="num">200 inside</td><td><b>+22 mm.</b> This is the fix for the 3090's power edge; 90° adapters probably not needed.</td></tr>
+      <tr><td class="k">Skin</td><td>½″ + ¼″ ply, structure and panel in one</td><td>6 mm BB birch, skin only</td><td>Panels no longer carry anything. Fasten to the frame, don't glue.</td></tr>
+      <tr><td class="k">Joints</td><td>Glued and screwed</td><td>Brackets, inside corners</td><td>Serviceable. The frame can come apart after the rig is built.</td></tr>
+      <tr><td class="k">Tray</td><td>½″ ply, part of the box</td><td>1/16–3/32″ alu sheet + 20 mm cable channel</td><td>Standoffs clamped through the tray with nuts; no tapping.</td></tr>
+      <tr><td class="k">Rear</td><td>6000 bracket into ply with M3 inserts</td><td>Aluminium angle / DIN strip on the frame</td><td>The rear panel becomes a cover with a generous opening.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>On the bench</h2>
+  <p>Count it out before the saw comes out. The kit's bracket and fastener counts are exactly matched to each other, and the frame fits inside both.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Item</th><th class="num">On hand</th><th class="num">Tonight</th><th class="num">After</th><th>Where the rest goes</th></tr></thead>
+    <tbody>
+      <tr><td>2020 V-slot bar, 500 mm</td><td class="num">8</td><td class="num">8</td><td class="num">0</td><td>4 posts as-is, 4 cut to 460.</td></tr>
+      <tr><td>2020 V-slot bar, 200 mm</td><td class="num">8</td><td class="num">4</td><td class="num">4</td><td>Tape the four as <b>BAY · STAGE 4</b> and put them out of sight.</td></tr>
+      <tr><td>20-series corner brackets (kit)</td><td class="num">30</td><td class="num">24</td><td class="num">6</td><td>Spares for the tray, DIN rail and bay rails later.</td></tr>
+      <tr><td>M5 × 8 bolts (kit)</td><td class="num">60</td><td class="num">48</td><td class="num">12</td><td>Brackets only. Panels need M5 × 12–16.</td></tr>
+      <tr><td>M5 sliding T-nuts (kit)</td><td class="num">60</td><td class="num">48</td><td class="num">12</td><td>Matched to your profile: use these tonight.</td></tr>
+      <tr><td>Washers (kit)</td><td class="num">60</td><td class="num">48</td><td class="num">12</td><td>Washer under every bracket screw head.</td></tr>
+      <tr><td>3 mm hex key (kit)</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td>Also fits the button-head pack. Get a right-angle driver if you own one.</td></tr>
+      <tr><td>M5 × 8 button heads, 50-pack</td><td class="num">50</td><td class="num">0</td><td class="num">50</td><td>Keep boxed. Too short for panels; the kit's bolts suit the brackets.</td></tr>
+      <tr><td>M5 T-nuts, "European profile" bag</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td>Test-fit one in a V-slot tonight and log the result below.</td></tr>
+      <tr><td>12″ mitre box · multi-saw (hacksaw blade)</td><td class="num">1 + 1</td><td class="num">both</td><td class="num">—</td><td>The 500 mm bar overhangs the box: support the far end.</td></tr>
+      <tr class="tot"><td colspan="2">Nothing to buy for this stage</td><td class="num">72</td><td class="num">80</td><td>parts handled / left</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Cut list</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th></th><th>Piece</th><th>Length</th><th class="num">Qty</th><th>From</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td class="k">P1–P4</td><td>Post</td><td class="num">500 mm</td><td class="num">4</td><td>500 pack</td><td>Uncut. These set the height, so don't trim them "to clean up" the ends.</td></tr>
+      <tr class="hi"><td class="k">R1–R4</td><td>Depth rail</td><td class="num">460 mm</td><td class="num">4</td><td>500 pack</td><td><b>The only cuts tonight.</b> Saw at 461, file to 460.</td></tr>
+      <tr><td class="k">W1–W4</td><td>Width rail</td><td class="num">200 mm</td><td class="num">4</td><td>200 pack</td><td>Uncut. Front and rear, top and bottom.</td></tr>
+      <tr><td class="k">S1–S4</td><td>Bay rails</td><td class="num">200 mm</td><td class="num">4</td><td>200 pack</td><td>Not tonight. Stage 4: 2 bay cross rails, 1 bracket rail, 1 spare.</td></tr>
+      <tr class="tot"><td colspan="3">16 bars in, 4 cuts, 4 offcuts of ~39 mm</td><td class="num">12</td><td colspan="2">offcuts are useful as T-nut depth gauges — keep them</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="note"><b>All four 460s matter more to each other than to the tape.</b> Pick one rail, get it right, then hold each of the other three against it and file until they match. A frame built from four rails that are each 0.5 mm off in the same direction is fine; four rails that disagree by 0.5 mm will never pull square.</div>
+  <div class="note k"><b>Cutting routine.</b> Clamp the mitre box to the bench and support the overhanging bar. Set a stop block at 461 mm and always measure from the same <em>factory</em> end of the bar. Use the same 90° slot in the box and the same face against the fence for all four, so any error in the box repeats instead of varying. Saw with light, slow strokes and a drop of oil; let the teeth do the work. Clamp the bar flat-face-down so it can't roll mid-stroke.</div>
+  <div class="note k"><b>Deburr is not optional.</b> File the cut face flat, then run a T-nut the whole length of every rail you cut. If it catches anywhere, you'll blame a cross-thread three weeks from now. The ~39 mm offcuts make good go/no-go gauges.</div>
+
+  <h2>Hardware count-out</h2>
+  <p>Each corner takes three brackets, one across each pair of members. Six fasteners per corner, two into each member end.</p>
+  <div class="two">
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Per…</th><th class="num">Brackets</th><th class="num">Bolts</th><th class="num">T-nuts</th><th class="num">Washers</th></tr></thead>
+      <tbody>
+        <tr><td>corner</td><td class="num">3</td><td class="num">6</td><td class="num">6</td><td class="num">6</td></tr>
+        <tr><td>member (2 ends)</td><td class="num">—</td><td class="num">4</td><td class="num">4</td><td class="num">4</td></tr>
+        <tr><td>member end</td><td class="num">—</td><td class="num">2</td><td class="num">2</td><td class="num">2</td></tr>
+        <tr class="tot"><td>whole frame (8 corners · 12 members)</td><td class="num">24</td><td class="num">48</td><td class="num">48</td><td class="num">48</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Kit check</th><th class="num">Kit</th><th class="num">Used</th><th class="num">Left</th></tr></thead>
+      <tbody>
+        <tr><td>Corner brackets</td><td class="num">30</td><td class="num">24</td><td class="num">6</td></tr>
+        <tr><td>M5 × 8 bolts</td><td class="num">60</td><td class="num">48</td><td class="num">12</td></tr>
+        <tr><td>Sliding T-nuts</td><td class="num">60</td><td class="num">48</td><td class="num">12</td></tr>
+        <tr><td>Washers</td><td class="num">60</td><td class="num">48</td><td class="num">12</td></tr>
+        <tr class="tot"><td>Headroom</td><td class="num">20%</td><td class="num">80%</td><td class="num">20%</td></tr>
+      </tbody>
+    </table>
+    <p class="small">Each cast bracket has one slot in each of its two faces, so 24 brackets × 2 faces = 48 fastener points = 48 bolts, 48 nuts, 48 washers. The kit's 60 of each is the same arithmetic with 12 to spare, which is exactly the margin you want for the two corners you'll inevitably redo.</p>
+    </div>
+  </div>
+
+  <h2>Drawings</h2>
+  <p>All dimensions in millimetres. These three views are the whole frame: it's a rectangle, so there's not much else to draw.</p>
+  <div class="two">
+    <figure class="sheet"><div class="scroll" id="vFace"><svg viewBox="0 0 488 472" role="img" aria-label="Face elevation"><rect class="post" x="54" y="22" width="16.4" height="410"></rect><rect class="post" x="447.59999999999997" y="22" width="16.4" height="410"></rect><rect class="cut" x="70.4" y="415.59999999999997" width="377.2" height="16.4"></rect><rect class="cut" x="70.4" y="22" width="377.2" height="16.4"></rect><rect class="brk" x="70.4" y="387.71999999999997" width="4.92" height="27.88"></rect><rect class="brk" x="70.4" y="410.67999999999995" width="27.88" height="4.92"></rect><rect class="brk" x="70.4" y="38.4" width="4.92" height="27.88"></rect><rect class="brk" x="70.4" y="38.4" width="27.88" height="4.92"></rect><rect class="brk" x="442.67999999999995" y="387.71999999999997" width="4.92" height="27.88"></rect><rect class="brk" x="419.71999999999997" y="410.67999999999995" width="27.88" height="4.92"></rect><rect class="brk" x="442.67999999999995" y="38.4" width="4.92" height="27.88"></rect><rect class="brk" x="419.71999999999997" y="38.4" width="27.88" height="4.92"></rect><text class="lbl" x="62.2" y="222.89999999999998" text-anchor="middle">P1</text><text class="lbl" x="455.79999999999995" y="222.89999999999998" text-anchor="middle">P2</text><text class="lbl" x="259" y="422.97999999999996" text-anchor="middle">R2</text><text class="lbl" x="259" y="28.56" text-anchor="middle">R1</text><path class="dim" d="M54 452.59999999999997V460.59999999999997M464 452.59999999999997V460.59999999999997M54 456.59999999999997H464"></path><text class="dimt" x="259" y="471.59999999999997" text-anchor="middle">500 outside</text><path class="dim" d="M70.4 395.2V403.2M447.59999999999997 395.2V403.2M70.4 399.2H447.59999999999997"></path><text class="dimt" x="259" y="393.2" text-anchor="middle">460 inside</text><path class="dim" d="M25.400000000000002 432H33.400000000000006M25.400000000000002 22H33.400000000000006M29.400000000000002 432V22"></path><text class="dimt" x="21.400000000000002" y="227" text-anchor="middle" transform="rotate(-90 21.400000000000002 227)">500 outside</text><path class="dim" d="M95.91999999999999 415.59999999999997H103.91999999999999M95.91999999999999 38.4H103.91999999999999M99.91999999999999 415.59999999999997V38.4"></path><text class="dimt" x="107.91999999999999" y="226.99999999999997" text-anchor="middle" transform="rotate(-90 107.91999999999999 226.99999999999997)">460 inside</text></svg></div>
+      <figcaption>Face view, looking at the motherboard-wall side. Rear on the left, floor at the bottom. The red L at each corner is bracket <b>A</b>, drawn a little thick to be visible; two more brackets at each corner are turned 90° into the box.</figcaption></figure>
+    <figure class="sheet"><div class="scroll" id="vEnd"><svg viewBox="0 0 280.79999999999995 472" role="img" aria-label="End elevation"><rect class="alu" x="54" y="22" width="16.4" height="410"></rect><rect class="alu" x="234.39999999999998" y="22" width="16.4" height="410"></rect><rect class="rail" x="70.4" y="415.59999999999997" width="164" height="16.4"></rect><rect class="rail" x="70.4" y="22" width="164" height="16.4"></rect><text class="lbls" x="101.56" y="222.89999999999998" text-anchor="middle">mb wall side</text><text class="lbls" x="203.23999999999998" y="222.89999999999998" text-anchor="middle">access side</text><text class="lbl" x="152.39999999999998" y="422.97999999999996" text-anchor="middle">W2</text><text class="lbl" x="152.39999999999998" y="28.56" text-anchor="middle">W1</text><path class="dim" d="M54 452.59999999999997V460.59999999999997M250.79999999999998 452.59999999999997V460.59999999999997M54 456.59999999999997H250.79999999999998"></path><text class="dimt" x="152.39999999999998" y="471.59999999999997" text-anchor="middle">240 outside</text><path class="dim" d="M70.4 395.2V403.2M234.39999999999998 395.2V403.2M70.4 399.2H234.39999999999998"></path><text class="dimt" x="152.39999999999998" y="393.2" text-anchor="middle">200 inside</text><path class="dim" d="M25.400000000000002 432H33.400000000000006M25.400000000000002 22H33.400000000000006M29.400000000000002 432V22"></path><text class="dimt" x="21.400000000000002" y="227" text-anchor="middle" transform="rotate(-90 21.400000000000002 227)">500 outside</text></svg></div>
+      <figcaption>End view, looking at the rear of the case, mb-wall frame on the left. Both columns are drawn neutral because each one is the edge-on stack of a post plus a depth rail; only the green width rails are seen true-shape here. This is the 240 mm dimension, and the only one that changed meaningfully from the plywood plan.</figcaption></figure>
+  </div>
+  <div class="two" style="margin-top:16px">
+    <figure class="sheet"><div class="scroll" id="vPlan"><svg viewBox="0 0 488 258.79999999999995" role="img" aria-label="Plan view"><rect class="cut" x="54" y="202.39999999999998" width="410" height="16.4"></rect><rect class="cut" x="54" y="22" width="410" height="16.4"></rect><rect class="rail" x="54" y="38.4" width="16.4" height="164"></rect><rect class="rail" x="447.59999999999997" y="38.4" width="16.4" height="164"></rect><text class="lbl" x="259" y="209.78" text-anchor="middle">mb wall frame</text><text class="lbl" x="259" y="31.02" text-anchor="middle">access frame</text><text class="lbl" x="62.2" y="120.39999999999999" text-anchor="middle">rear</text><text class="lbl" x="455.79999999999995" y="120.39999999999999" text-anchor="middle">front</text><path class="dim" d="M54 239.39999999999998V247.39999999999998M464 239.39999999999998V247.39999999999998M54 243.39999999999998H464"></path><text class="dimt" x="259" y="258.4" text-anchor="middle">500 outside</text><path class="dim" d="M25.400000000000002 218.79999999999998H33.400000000000006M25.400000000000002 22H33.400000000000006M29.400000000000002 218.79999999999998V22"></path><text class="dimt" x="21.400000000000002" y="120.39999999999999" text-anchor="middle" transform="rotate(-90 21.400000000000002 120.39999999999999)">240 outside</text><path class="dim" d="M70.4 182V190M447.59999999999997 182V190M70.4 186H447.59999999999997"></path><text class="dimt" x="259" y="180" text-anchor="middle">460</text><path class="dim" d="M82.8 202.39999999999998H90.8M82.8 38.4H90.8M86.8 202.39999999999998V38.4"></path><text class="dimt" x="94.8" y="120.39999999999999" text-anchor="middle" transform="rotate(-90 94.8 120.39999999999999)">200</text></svg></div>
+      <figcaption>Plan view, mb-wall edge at the bottom, rear on the left. Panels will sit on the outside of every line you see here.</figcaption></figure>
+    <figure class="sheet"><div class="scroll" id="vCorner"><svg viewBox="0 0 469.70000000000005 446.5" role="img" aria-label="Corner bracket detail"><polygon class="f3 bA" points="264.7,255.3 264.7,216.3 243.9,228.3 243.9,267.3"></polygon><polygon class="f3 bA" points="258.2,244.0 292.0,263.5 271.2,275.5 237.4,256.0"></polygon><polygon class="f3 bB" points="205.0,255.3 225.8,267.3 225.8,228.3 205.0,216.3"></polygon><polygon class="f3 bB" points="211.5,244.0 232.3,256.0 198.5,275.5 177.7,263.5"></polygon><polygon class="f3 bC" points="228.4,295.8 262.1,315.3 262.1,291.3 228.4,271.8"></polygon><polygon class="f3 bC" points="241.3,295.8 241.3,271.8 207.6,291.3 207.6,315.3"></polygon><polygon class="f3 bA" points="237.4,263.5 243.9,267.3 243.9,228.3 237.4,224.5"></polygon><polygon class="f3 bA" points="237.4,263.5 271.2,283.0 271.2,275.5 237.4,256.0"></polygon><polygon class="f3 bB" points="232.3,263.5 232.3,224.5 225.8,228.3 225.8,267.3"></polygon><polygon class="f3 bB" points="232.3,263.5 232.3,256.0 198.5,275.5 198.5,283.0"></polygon><polygon class="f3 bC" points="234.9,268.0 268.6,287.5 262.1,291.3 228.4,271.8"></polygon><polygon class="f3 bC" points="234.9,268.0 241.3,271.8 207.6,291.3 201.1,287.5"></polygon><polygon class="f3 bA" points="258.2,212.5 264.7,216.3 243.9,228.3 237.4,224.5"></polygon><polygon class="f3 bA" points="292.0,271.0 292.0,263.5 271.2,275.5 271.2,283.0"></polygon><polygon class="f3 bB" points="211.5,212.5 232.3,224.5 225.8,228.3 205.0,216.3"></polygon><polygon class="f3 bB" points="177.7,271.0 198.5,283.0 198.5,275.5 177.7,263.5"></polygon><polygon class="f3 bC" points="268.6,311.5 268.6,287.5 262.1,291.3 262.1,315.3"></polygon><polygon class="f3 bC" points="201.1,311.5 207.6,315.3 207.6,291.3 201.1,287.5"></polygon><polygon class="f3 post" points="260.8,280.0 260.8,55.0 234.9,70.0 234.9,295.0"></polygon><polygon class="f3 post" points="208.9,280.0 234.9,295.0 234.9,70.0 208.9,55.0"></polygon><polygon class="f3 cut" points="260.8,250.0 429.7,347.5 403.7,362.5 234.9,265.0"></polygon><polygon class="f3 cut" points="234.9,295.0 403.7,392.5 403.7,362.5 234.9,265.0"></polygon><polygon class="f3 rail" points="234.9,295.0 234.9,265.0 66.0,362.5 66.0,392.5"></polygon><polygon class="f3 rail" points="208.9,250.0 234.9,265.0 66.0,362.5 40.0,347.5"></polygon><polygon class="f3 post" points="234.9,40.0 260.8,55.0 234.9,70.0 208.9,55.0"></polygon><polygon class="f3 cut" points="429.7,377.5 429.7,347.5 403.7,362.5 403.7,392.5"></polygon><polygon class="f3 rail" points="40.0,377.5 66.0,392.5 66.0,362.5 40.0,347.5"></polygon><text class="bubt" x="251.08749999999998" y="227.875" text-anchor="middle" style="paint-order:stroke;stroke:var(--paper);stroke-width:4px">A</text><text class="bubt" x="218.6125" y="227.875" text-anchor="middle" style="paint-order:stroke;stroke:var(--paper);stroke-width:4px">B</text><text class="bubt" x="248.4895" y="279.625" text-anchor="middle" style="paint-order:stroke;stroke:var(--paper);stroke-width:4px">C</text><rect class="f3 bA" x="10" y="426.5" width="11" height="11"></rect><text class="lbls" x="27" y="435.5">A · post ↔ depth rail</text><rect class="f3 bB" x="159.9" y="426.5" width="11" height="11"></rect><text class="lbls" x="176.9" y="435.5">B · post ↔ width rail</text><rect class="f3 bC" x="309.8" y="426.5" width="11" height="11"></rect><text class="lbls" x="326.8" y="435.5">C · depth rail ↔ width rail</text></svg><style>
+    .f3.post{fill:rgba(92,127,163,.5)} .f3.cut{fill:rgba(199,154,44,.5)} .f3.rail{fill:rgba(78,158,122,.45)}
+    .f3.bA{fill:var(--cold)} .f3.bB{fill:var(--amber)} .f3.bC{fill:var(--hot)}
+    .f3{stroke:var(--ink); stroke-width:.9; stroke-linejoin:round}</style></div>
+      <figcaption>Corner detail, seen from inside the box. Three brackets fit in one corner without touching each other, because each one lives in a different 20 mm slab. This is why 24 brackets and not 16.</figcaption></figure>
+  </div>
+
+  <h2>Where the 24 brackets go</h2>
+  <p>Every joint gets the same three brackets. Naming them means you can catch a missing one instead of discovering it after the box is closed. The kit's bracket is a die-cast 90° gusset with <b>one elongated slot per face</b>, so two fastener points each — and the slot lets the nut slide along the member instead of demanding a precise hole position.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Corner</th><th>Members</th><th>A · face plane</th><th>B · post ↔ width rail</th><th>C · rail ↔ rail</th></tr></thead>
+    <tbody id="cornerMap"><tr><td class="k">1</td><td>rear / bottom / mb wall</td>
+    <td>P1 ↔ R2</td><td>P1 ↔ W2 ⚠ tray notch</td><td>R2 ↔ W2 ⚠ tray notch</td></tr><tr><td class="k">2</td><td>rear / bottom / access</td>
+    <td>P3 ↔ R4</td><td>P3 ↔ W2—</td><td>R4 ↔ W2—</td></tr><tr><td class="k">3</td><td>rear / top / mb wall</td>
+    <td>P1 ↔ R1</td><td>P1 ↔ W1 ⚠ tray notch</td><td>R1 ↔ W1 ⚠ tray notch</td></tr><tr><td class="k">4</td><td>rear / top / access</td>
+    <td>P3 ↔ R3</td><td>P3 ↔ W1—</td><td>R3 ↔ W1—</td></tr><tr><td class="k">5</td><td>front / bottom / mb wall</td>
+    <td>P2 ↔ R2</td><td>P2 ↔ W4 ⚠ tray notch</td><td>R2 ↔ W4 ⚠ tray notch</td></tr><tr><td class="k">6</td><td>front / bottom / access</td>
+    <td>P4 ↔ R4</td><td>P4 ↔ W4—</td><td>R4 ↔ W4—</td></tr><tr><td class="k">7</td><td>front / top / mb wall</td>
+    <td>P2 ↔ R1</td><td>P2 ↔ W3 ⚠ tray notch</td><td>R1 ↔ W3 ⚠ tray notch</td></tr><tr><td class="k">8</td><td>front / top / access</td>
+    <td>P4 ↔ R3</td><td>P4 ↔ W3—</td><td>R3 ↔ W3—</td></tr></tbody>
+  </table>
+  </div>
+  <div class="note"><b>Eight of those brackets will fight the motherboard tray.</b> At the four mb-wall corners, brackets <b>B</b> and <b>C</b> stand proud of the frame's inner face by roughly the thickness of the casting itself, so the aluminium tray needs a notch at each of those 8 places. Lay a bracket on the corner and scribe its footprint — don't trust a number off a drawing. Bracket <b>A</b> sits inside the 20 mm slab and needs nothing. Note the corners in the record below so stage 4 doesn't guess.</div>
+  <div class="note k"><b>One bracket test before the first corner goes tight.</b> Set a bracket into a corner and check that each slot lies across the centre of its member's face — the slot is elongated along the member, so the nut can slide to meet it, but nothing can fix a hole that is off-centre across the face. If the profile has V-grooves, the casting rides two ridges and looks proud; the screw pulls it flat, that's normal. Scribe the footprint and repeat it at all 24.</div>
+
+  <h2>Tonight's sequence</h2>
+  <p>Tick as you go; the ticks and the measurements stay in this browser. The order is deliberate: hardware goes <em>in</em> before any joint closes, because a closed box has no open slot ends.</p>
+
+  <h3>1 · Bench setup</h3>
+  <ol class="steps">
+    <li><label class="chk"><input type="checkbox" data-k="s01"><span><b>Clear and flatten a bench or two sawhorses plus a door panel.</b> You need 600 mm of clear length for the mitre box plus room for the bar overhang.</span><span class="t">5 min</span></label></li>
+    <li><label class="chk"><input type="checkbox" data-k="s02"><span><b>Clamp the mitre box down.</b> A box that creeps makes every cut a different length.</span><span class="t">3 min</span></label></li>
+    <li><label class="chk"><input type="checkbox" data-k="s03"><span><b>Fit the hacksaw blade</b> (fine teeth) to the multi-saw frame, teeth pointing away from the handle.</span><span class="t">2 min</span></label></li>
+    <li><label class="chk"><input type="checkbox" data-k="s04"><span><b>Label all 16 bars with tape and marker</b> — P1–P4, R1–R4 (to cut), W1–W4, S1–S4 — <em>before</em> anything gets shorter.</span><span class="t">5 min</span></label></li>
+    <li><label class="chk"><input type="checkbox" data-k="s05"><span><b>Bag and label the four S rails</b> "BAY · STAGE 4" and put them somewhere you won't reach for them tonight.</span><span class="t">2 min</span></label></li>
+  </ol>
+
+  <h3>2 · Cut the four depth rails</h3>
+  <ol class="steps">
+    <li><label class="chk"><input type="checkbox" data-k="s06"><span><b>Set a stop block at 461 mm</b> and always measure from the same factory end.</span><span class="t">5 min</span></label></li>
+    <li><label class="chk"><input type="checkbox" data-k="s07"><span><b>Cut R1</b> at 461, clamp flat-face-down, support the far end, light strokes, a drop of oil.</span><span class="t">8 min</span></label></li>
+    <li><label class="chk"><input type="checkbox" data-k="s08"><span><b>File R1 to 460.0</b> and check it against the tape at both ends and the middle.</span><span class="t">6 min</span></label></li>
+    <li><label class="chk"><input type="checkbox" data-k="s09"><span><b>Cut and file R2–R4 against R1</b> — matched to each other, not to the tape.</span><span class="t">25 min</span></label></li>
+    <li><label class="chk"><input type="checkbox" data-k="s10"><span><b>Deburr all four cut ends and slide a T-nut the full length of each rail.</b></span><span class="t">8 min</span></label></li>
+  </ol>
+
+  <h3>3 · Preload the hardware — before any assembly</h3>
+  <ol class="steps">
+    <li><label class="chk"><input type="checkbox" data-k="s11"><span><b>Count out 24 brackets, 48 bolts, 48 T-nuts, 48 washers</b> into four piles, one per corner group, so a shortage is obvious now.</span><span class="t">5 min</span></label></li>
+    <li><label class="chk"><input type="checkbox" data-k="s12"><span><b>Slide 2 T-nuts into each end of all 12 members</b> (48 total) and hold each one at its hole position with a bolt and washer. <em>Once the box closes there is no way to add a nut.</em></span><span class="t">15 min</span></label></li>
+    <li><label class="chk"><input type="checkbox" data-k="s13"><span><b>Test-fit one of the separately bought "European profile" T-nuts</b> in a V-slot while a bar is loose, and log the fit below.</span><span class="t">2 min</span></label></li>
+  </ol>
+
+  <h3>4 · Assemble</h3>
+  <ol class="steps">
+    <li><label class="chk"><input type="checkbox" data-k="s14"><span><b>Lay the mb-wall face flat on the floor:</b> 2 posts + 2 depth rails, rail ends flush with the post ends. Fasten bracket <b>A</b> at all four corners, snug not tight.</span><span class="t">10 min</span></label></li>
+    <li><label class="chk"><input type="checkbox" data-k="s15"><span><b>Square face A:</b> both diagonals equal (≈707 mm) before any tightening. Then tighten all four.</span><span class="t">5 min</span></label></li>
+    <li><label class="chk"><input type="checkbox" data-k="s16"><span><b>Repeat for the access-side face.</b> Compare the two faces against each other: same diagonals, same outside width.</span><span class="t">12 min</span></label></li>
+    <li><label class="chk"><input type="checkbox" data-k="s17"><span><b>Stand face A and add the four 200 mm width rails</b> — rear top/bottom, front top/bottom. For each corner, fit brackets <b>B</b> and <b>C</b> as you reach it.</span><span class="t">20 min</span></label></li>
+    <li><label class="chk"><input type="checkbox" data-k="s18"><span><b>Re-square the whole box:</b> all four face diagonals, three outside dimensions, then a final tightening pass in corner order.</span><span class="t">10 min</span></label></li>
+    <li><label class="chk"><input type="checkbox" data-k="s19"><span><b>Rock test on a known-flat floor.</b> If it rocks, loosen everything, press it flat, retighten. Do not shim with the feet.</span><span class="t">3 min</span></label></li>
+    <li><label class="chk"><input type="checkbox" data-k="s20"><span><b>Record the numbers below, photograph the frame from all six sides,</b> and check the eight tray-notch corners are marked.</span><span class="t">10 min</span></label></li>
+  </ol>
+
+  <h2>Square-up record</h2>
+  <p>Type straight into the cells; they save in this page. The verdict recalculates as you go.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Check</th><th>Target</th><th>Measured (mm)</th><th>Tolerance</th></tr></thead>
+    <tbody>
+      <tr><td>Depth rail R1</td><td class="num">460.0</td><td><input type="text" data-k="m_r1" inputmode="decimal" value="458.7875"></td><td>matched to R1</td></tr>
+      <tr><td>Depth rail R2</td><td class="num">= R1</td><td><input type="text" data-k="m_r2" inputmode="decimal" value="458.7875"></td><td rowspan="3">within 0.5 mm of R1</td></tr>
+      <tr><td>Depth rail R3</td><td class="num">= R1</td><td><input type="text" data-k="m_r3" inputmode="decimal" value="458.79"></td></tr>
+      <tr><td>Depth rail R4</td><td class="num">= R1</td><td><input type="text" data-k="m_r4" inputmode="decimal" value="459.583"></td></tr>
+      <tr><td>Face A diagonal ① / ②</td><td class="num">≈707 / 707</td><td><input type="text" data-k="dA1" inputmode="decimal" value="706.4375"> / <input type="text" data-k="dA2" inputmode="decimal" value="707.23125"></td><td>difference ≤ 2 mm</td></tr>
+      <tr><td>Face B diagonal ① / ②</td><td class="num">≈707 / 707</td><td><input type="text" data-k="dB1" inputmode="decimal" value="706.4375"> / <input type="text" data-k="dB2" inputmode="decimal" value="708.025"></td><td>difference ≤ 2 mm</td></tr>
+      <tr><td>Outside width X (rear → front)</td><td class="num">500</td><td><input type="text" data-k="ox" inputmode="decimal" value="Side A 499.26875 / Side B 500.0625"></td><td>± 1.5 mm</td></tr>
+      <tr><td>Outside height Y</td><td class="num">500</td><td><input type="text" data-k="oy" inputmode="decimal" value="Side A 499.26875 / Side B 501.65"></td><td>± 1.5 mm</td></tr>
+      <tr><td>Outside depth Z</td><td class="num">240</td><td><input type="text" data-k="oz" inputmode="decimal" value="239.4625"></td><td>± 1.5 mm</td></tr>
+      <tr><td>Twist / rock on flat floor</td><td>no rock</td><td><input type="text" data-k="rock" placeholder="none / shim at …" value="no rock"></td><td>none</td></tr>
+      <tr><td>Tray-notch corners marked (of 8)</td><td class="num">8</td><td><input type="text" data-k="notch" inputmode="numeric" value="I used the angled 2 hole in one corner, L-shaped internal joint for the other, the 3rd corner is unbraced. So the motherboard tray SHOULD be unimpeded no matter how we implement it."></td><td>8</td></tr>
+      <tr><td>"European" T-nut in V-slot</td><td>fits</td><td><input type="text" data-k="tnut" placeholder="slip-fit / tight / won't seat" value="The extrusion is T slot"></td><td>note it</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="verdict" id="verdict"><span class="bad">Depth-rail spread 0.80 mm — over 0.5 mm, file the long ones.</span><br><span class="ok">Face A diagonal difference 0.8 mm — square.</span><br><span class="ok">Face B diagonal difference 1.6 mm — square.</span><br><span class="ok">Outside Z 239.4625 mm vs 240 (-0.5 mm)</span></p>
+
+  <h2>Seven things that go wrong here</h2>
+  <ul class="wrap">
+    <li><b>The T-nut trap.</b> A closed box has no open slot ends, so a nut you forgot goes in by disassembling a corner. That's step 12 above, and it's the one step you can't do later.</li>
+    <li><b>Cutting to the tape four times.</b> Four tape-accurate rails that differ from each other square worse than four identical rails that are all 0.4 mm long.</li>
+    <li><b>Driver reach.</b> The inside is only 200 mm across, and the last two screws at the far corners come in at an angle. A right-angle hex driver or a stubby handle saves an hour of knuckles.</li>
+    <li><b>Over-tightening.</b> M5 in a 2020 slot wants firm hand plus a nudge — around 4–5 N·m. Past that you're deforming the slot, and a stripped slot in a frame you intend to keep is expensive.</li>
+    <li><b>Brackets proud of an outside face.</b> Every outer face has to stay dead flat or a panel in stage 5 will bridge it and buzz. Brackets live in the inside corners only.</li>
+    <li><b>Square now, sorry later.</b> Faces get checked with diagonals before tightening; the box gets re-checked as a whole. A 3 mm twist now is 3 mm of uncloseable panel gap in six weeks.</li>
+    <li><b>Rolling the bar in the box.</b> A round-ish profile in a V mitre box wants to rotate mid-stroke, which gives you an angled cut that looks fine and measures wrong. Clamp it flat, support the overhang.</li>
+  </ul>
+
+  <h2>Dry-fit capture <span class="small">· stage 2, but the frame is what makes these measurable</span></h2>
+  <p>Once the box is square, stand the real parts in it and fill these in. The copy button formats everything on this page as text you can paste back to me, and those numbers are what the panel drawings get rebuilt from.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Measurement</th><th>Why it matters</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>Rear I/O edge → rear frame face</td><td>Sets the rear opening and the bracket strip position.</td><td><input type="text" data-k="d1"></td></tr>
+      <tr><td>PCIe slot 1 height above floor</td><td>The 6000's bracket opening height.</td><td><input type="text" data-k="d2"></td></tr>
+      <tr><td>Riser slot height above floor</td><td>The 3090's vertical position in its bay.</td><td><input type="text" data-k="d3"></td></tr>
+      <tr><td>CPU socket centre (from rear, from floor)</td><td>Places the 120 mm CPU intake.</td><td><input type="text" data-k="d4"></td></tr>
+      <tr><td>6000 16-pin plug position</td><td>Needs ~35 mm straight before the cable bends.</td><td><input type="text" data-k="d5"></td></tr>
+      <tr><td>3090 thickness (measured)</td><td>Assumed 2.75 slots / ~70 mm. Sets the bay gap.</td><td><input type="text" data-k="d6"></td></tr>
+      <tr><td>3090 power edge → access side</td><td>Decides whether the 90° adapters get used at all.</td><td><input type="text" data-k="d7"></td></tr>
+      <tr><td>Riser path length (string)</td><td>Buy once. Gen4 x16, low-profile 90° exit at the slot.</td><td><input type="text" data-k="d8"></td></tr>
+      <tr><td>PSU fan centre (from rear, from floor)</td><td>Centres the filtered floor vent.</td><td><input type="text" data-k="d9"></td></tr>
+      <tr><td>Divider position from front frame</td><td>Between the 6000's end and the 3090 backplate.</td><td><input type="text" data-k="d10"></td></tr>
+      <tr><td>Panel screw access: are slot ends clear?</td><td>Panels screw into T-nuts in these same slots later.</td><td><input type="text" data-k="d11"></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="noprint"><button id="copyRec">Copy all measurements as text</button> <button id="clearRec">Clear this page's entries</button></p>
+  <p class="flash" id="flash" role="status"></p>
+
+  <h2>Done when</h2>
+  <ul class="wrap">
+    <li>All four face diagonals agree within 2 mm and the box doesn't rock.</li>
+    <li>No bracket is proud of an outer face, and the eight tray-notch corners are marked.</li>
+    <li>Measured numbers are in the tables above and copied out.</li>
+    <li>The four bay rails are bagged and labelled, and nothing else got shorter.</li>
+  </ul>
+  <p class="small">Sources: <code>~/Downloads/llm-rig-case-build-guide.md</code> (dimensions and layout authority) and <code>gpu-tower-plans.html</code> (layout, airflow and panel positions from the plywood rev). Parts list from your cart screenshot: 8 × 500 mm and 8 × 200 mm V-slot, a 30-piece 20-series corner-bracket kit with 60 M5 × 8 bolts, 60 sliding T-nuts, 60 washers and a 3 mm key, a 12″ mitre box and the 8-in-1 saw.</p>
+</main>
+
+<script src="frame-build-sheet_files/three.min_1B09.js"></script>
+<script>
+/* ================= geometry (mm): x rear→front, y floor→top, z mb-wall→access ================= */
+const T = 20, LX = 500, LY = 500, LZ = 240;
+const MEMBERS = [
+  {id:'P1', n:'Post · rear / mb wall',    len:500, b:[0,20,   0,LY, 0,20],     role:'post'},
+  {id:'P2', n:'Post · front / mb wall',   len:500, b:[480,500,0,LY, 0,20],     role:'post'},
+  {id:'P3', n:'Post · rear / access',     len:500, b:[0,20,   0,LY, 220,240],  role:'post'},
+  {id:'P4', n:'Post · front / access',    len:500, b:[480,500,0,LY, 220,240],  role:'post'},
+  {id:'R1', n:'Depth rail · mb wall top',    len:460, b:[20,480,480,500,0,20],     role:'cut'},
+  {id:'R2', n:'Depth rail · mb wall bottom', len:460, b:[20,480,0,20,  0,20],      role:'cut'},
+  {id:'R3', n:'Depth rail · access top',     len:460, b:[20,480,480,500,220,240],  role:'cut'},
+  {id:'R4', n:'Depth rail · access bottom',  len:460, b:[20,480,0,20,  220,240],   role:'cut'},
+  {id:'W1', n:'Width rail · rear top',       len:200, b:[0,20,   480,500,20,220],  role:'rail'},
+  {id:'W2', n:'Width rail · rear bottom',    len:200, b:[0,20,   0,20,  20,220],   role:'rail'},
+  {id:'W3', n:'Width rail · front top',      len:200, b:[480,500,480,500,20,220],  role:'rail'},
+  {id:'W4', n:'Width rail · front bottom',   len:200, b:[480,500,0,20,  20,220],   role:'rail'}
+];
+const ROLE = {post:'Posts ×4 · 500 mm', cut:'Depth rails ×4 · 460 mm (cut)', rail:'Width rails ×4 · 200 mm'};
+
+/* one corner = 3 brackets, each living in one of the three 20 mm slabs */
+const rng = (a, s, len) => s > 0 ? [a, a + len] : [a - len, a];
+function bracketsAt(cx, cy, cz){
+  const t = 5, L = 26, w = 16;   // cast gusset proportions
+  const xi = cx ? 480 : 20, sx = cx ? -1 : 1;
+  const yi = cy ? 480 : 20, sy = cy ? -1 : 1;
+  const zi = cz ? 220 : 20, sz = cz ? -1 : 1;
+  const xc = cx ? 490 : 10, yc = cy ? 490 : 10, zc = cz ? 230 : 10;
+  const xb = [xc - w/2, xc + w/2], yb = [yc - w/2, yc + w/2], zb = [zc - w/2, zc + w/2];
+  const X1 = rng(xi, sx, t), Y1 = rng(yi, sy, t), Z1 = rng(zi, sz, t);
+  const XL = rng(xi, sx, L), YL = rng(yi, sy, L), ZL = rng(zi, sz, L);
+  return [
+    {k:'A', legs:[[...X1, ...YL, ...zb], [...XL, ...Y1, ...zb]]},
+    {k:'B', legs:[[...xb, ...YL, ...Z1], [...xb, ...Y1, ...ZL]]},
+    {k:'C', legs:[[...XL, ...yb, ...Z1], [...X1, ...yb, ...ZL]]}
+  ];
+}
+const CORNER_NAMES = [];
+[0,480].forEach(cx => [0,480].forEach(cy => [0,220].forEach(cz => CORNER_NAMES.push({cx,cy,cz}))));
+function cornerMembers(c){
+  const xEnd = c.cx ? 'front' : 'rear', yEnd = c.cy ? 'top' : 'bottom', zEnd = c.cz ? 'access' : 'mb wall';
+  const post = MEMBERS.find(m => m.role === 'post' && (c.cx ? m.b[0] === 480 : m.b[0] === 0) && (c.cz ? m.b[4] === 220 : m.b[4] === 0));
+  const dr   = MEMBERS.find(m => m.role === 'cut'  && (c.cy ? m.b[2] === 480 : m.b[2] === 0) && (c.cz ? m.b[4] === 220 : m.b[4] === 0));
+  const wr   = MEMBERS.find(m => m.role === 'rail' && (c.cx ? m.b[0] === 480 : m.b[0] === 0) && (c.cy ? m.b[2] === 480 : m.b[2] === 0));
+  return {xEnd, yEnd, zEnd, post:post.id, dr:dr.id, wr:wr.id};
+}
+
+/* ================= corner map table ================= */
+document.getElementById('cornerMap').innerHTML = CORNER_NAMES.map((c, i) => {
+  const m = cornerMembers(c);
+  const mb = c.cz ? '—' : ' ⚠ tray notch';
+  return `<tr><td class="k">${i+1}</td><td>${m.xEnd} / ${m.yEnd} / ${m.zEnd}</td>
+    <td>${m.post} ↔ ${m.dr}</td><td>${m.post} ↔ ${m.wr}${mb}</td><td>${m.dr} ↔ ${m.wr}${mb}</td></tr>`;
+}).join('');
+
+/* ================= elevation helper ================= */
+function elevSVG(o){
+  const S = o.s, ml = o.ml, mr = o.mr, mt = 22, mb = 40;
+  const W = o.u*S + ml + mr, H = o.v*S + mt + mb;
+  const X = p => ml + p*S, Y = p => mt + (o.v - p)*S;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label}">`;
+  o.rects.forEach(r => {
+    const [u0,u1,v0,v1] = r.b;
+    s += `<rect class="${r.cls}" x="${X(u0)}" y="${Y(v1)}" width="${(u1-u0)*S}" height="${(v1-v0)*S}"/>`;
+  });
+  (o.brackets||[]).forEach(b => s += `<rect class="brk" x="${X(b[0])}" y="${Y(b[3])}" width="${(b[1]-b[0])*S}" height="${(b[3]-b[2])*S}"/>`);
+  (o.texts||[]).forEach(t => s += `<text class="${t.c||'lbl'}" x="${X(t.u)}" y="${Y(t.v)}" text-anchor="${t.a||'middle'}">${t.s}</text>`);
+  (o.dims||[]).forEach(d => {
+    if(d.h){
+      const y = Y(d.at);
+      s += `<path class="dim" d="M${X(d.a)} ${y-4}V${y+4}M${X(d.b)} ${y-4}V${y+4}M${X(d.a)} ${y}H${X(d.b)}"/>`
+         + `<text class="dimt" x="${(X(d.a)+X(d.b))/2}" y="${y + (d.out? 15 : -6)}" text-anchor="middle">${d.t}</text>`;
+    } else {
+      const x = X(d.at), tx = x + (d.out? -8 : 8), ty = (Y(d.a)+Y(d.b))/2;
+      s += `<path class="dim" d="M${x-4} ${Y(d.a)}H${x+4}M${x-4} ${Y(d.b)}H${x+4}M${x} ${Y(d.a)}V${Y(d.b)}"/>`
+         + `<text class="dimt" x="${tx}" y="${ty}" text-anchor="middle" transform="rotate(-90 ${tx} ${ty})">${d.t}</text>`;
+    }
+  });
+  return s + '</svg>';
+}
+function cornerGlyphs(corners){
+  // bracket A in-plane footprint, exaggerated to 6 mm so it reads
+  const g = [];
+  corners.forEach(([cx, cy]) => {
+    const sx = cx ? -1 : 1, sy = cy ? -1 : 1;
+    const [x0,x1] = rng(cx ? 480 : 20, sx, 6),  [xL0,xL1] = rng(cx ? 480 : 20, sx, 34);
+    const [y0,y1] = rng(cy ? 480 : 20, sy, 6),  [yL0,yL1] = rng(cy ? 480 : 20, sy, 34);
+    g.push([x0,x1,yL0,yL1], [xL0,xL1,y0,y1]);
+  });
+  return g;
+}
+document.getElementById('vFace').innerHTML = elevSVG({
+  label:'Face elevation', u:500, v:500, s:0.82, ml:54, mr:24,
+  rects:[
+    {b:[0,20,0,500], cls:'post'}, {b:[480,500,0,500], cls:'post'},
+    {b:[20,480,0,20], cls:'cut'}, {b:[20,480,480,500], cls:'cut'}
+  ],
+  brackets:cornerGlyphs([[0,0],[0,500],[480,0],[480,500]]),
+  texts:[
+    {u:10,v:255,s:'P1'},{u:490,v:255,s:'P2'},{u:250,v:11,s:'R2'},{u:250,v:492,s:'R1'}
+  ],
+  dims:[
+    {h:true, a:0, b:500, at:-30, t:'500 outside', out:true},
+    {h:true, a:20, b:480, at:40, t:'460 inside'},
+    {h:false,a:0, b:500, at:-30, t:'500 outside', out:true},
+    {h:false,a:20,b:480, at:56, t:'460 inside'}
+  ]
+});
+document.getElementById('vEnd').innerHTML = elevSVG({
+  label:'End elevation', u:240, v:500, s:0.82, ml:54, mr:30,
+  rects:[
+    {b:[0,20,0,500], cls:'alu'}, {b:[220,240,0,500], cls:'alu'},
+    {b:[20,220,0,20], cls:'rail'}, {b:[20,220,480,500], cls:'rail'}
+  ],
+  texts:[
+    {u:58,v:255,s:'mb wall side',c:'lbls'},{u:182,v:255,s:'access side',c:'lbls'},{u:120,v:11,s:'W2'},{u:120,v:492,s:'W1'}
+  ],
+  dims:[
+    {h:true, a:0, b:240, at:-30, t:'240 outside', out:true},
+    {h:true, a:20, b:220, at:40, t:'200 inside'},
+    {h:false,a:0, b:500, at:-30, t:'500 outside', out:true}
+  ]
+});
+document.getElementById('vPlan').innerHTML = elevSVG({
+  label:'Plan view', u:500, v:240, s:0.82, ml:54, mr:24,
+  rects:[
+    {b:[0,500,0,20], cls:'cut'}, {b:[0,500,220,240], cls:'cut'},
+    {b:[0,20,20,220], cls:'rail'}, {b:[480,500,20,220], cls:'rail'}
+  ],
+  texts:[
+    {u:250,v:11,s:'mb wall frame'},{u:250,v:229,s:'access frame'},{u:10,v:120,s:'rear'},{u:490,v:120,s:'front'}
+  ],
+  dims:[
+    {h:true, a:0, b:500, at:-30, t:'500 outside', out:true},
+    {h:false,a:0, b:240, at:-30, t:'240 outside', out:true},
+    {h:true, a:20, b:480, at:40, t:'460'},
+    {h:false,a:20, b:220, at:40, t:'200'}
+  ]
+});
+
+/* ================= corner detail, isometric ================= */
+(function(){
+  const boxes = [
+    {b:[0,20, 0,150, 0,20],  c:'post', n:'post 500'},
+    {b:[20,150,0,20, 0,20],  c:'cut',  n:'depth rail 460'},
+    {b:[0,20, 0,20,  20,150],c:'rail', n:'width rail 200'}
+  ];
+  const bl = bracketsAt(0,0,0);
+  const bcol = {A:'bA', B:'bB', C:'bC'};
+  bl.forEach(br => br.legs.forEach(l => boxes.push({b:l, c:bcol[br.k]})));
+  const P = (x,y,z) => [ (x - z)*0.866, (x + z)*0.5 - y ];
+  const faces = [];
+  boxes.forEach(bx => {
+    const [x0,x1,y0,y1,z0,z1] = bx.b;
+    const F = [
+      [[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],
+      [[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],
+      [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]]
+    ];
+    F.forEach(p => {
+      const d = p.reduce((a,q) => a + q[0] + q[1] + q[2], 0)/12;
+      faces.push({p, c:bx.c, d});
+    });
+  });
+  faces.sort((a,b) => a.d - b.d);
+  let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+  const pts = faces.map(f => f.p.map(q => P(q[0],q[1],q[2])));
+  pts.flat().forEach(([x,y]) => { minX = Math.min(minX,x); maxX = Math.max(maxX,x); minY = Math.min(minY,y); maxY = Math.max(maxY,y); });
+  const S = 1.5, m = 40, foot = 30;
+  const X = v => (v - minX)*S + m, Y = v => (v - minY)*S + m;
+  const W = (maxX-minX)*S + m*2, H = (maxY-minY)*S + m*1.6 + foot;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Corner bracket detail">`;
+  faces.forEach((f, i) => {
+    const poly = pts[i].map(q => `${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join(' ');
+    s += `<polygon class="f3 ${f.c}" points="${poly}"/>`;
+  });
+  const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+  const KEY = {bA:'A', bB:'B', bC:'C'};
+  bl.forEach(br => {
+    const l = br.legs[0], c = [(l[0]+l[1])/2, (l[2]+l[3])/2, (l[4]+l[5])/2];
+    const p = P(c[0], c[1], c[2]);
+    const x = clamp(X(p[0]), 14, W-14), y = clamp(Y(p[1]) - 12, 18, H - foot - 6);
+    s += `<text class="bubt" x="${x}" y="${y}" text-anchor="middle" style="paint-order:stroke;stroke:var(--paper);stroke-width:4px">${KEY['b'+br.k]}</text>`;
+  });
+  const leg = [['bA','A · post ↔ depth rail'], ['bB','B · post ↔ width rail'], ['bC','C · depth rail ↔ width rail']];
+  leg.forEach((L, i) => {
+    const x = 10 + i*(W-20)/3;
+    s += `<rect class="f3 ${L[0]}" x="${x}" y="${H-20}" width="11" height="11"/>`
+       + `<text class="lbls" x="${x+17}" y="${H-11}">${L[1]}</text>`;
+  });
+  s += '</svg>';
+  document.getElementById('vCorner').innerHTML = s + `<style>
+    .f3.post{fill:rgba(92,127,163,.5)} .f3.cut{fill:rgba(199,154,44,.5)} .f3.rail{fill:rgba(78,158,122,.45)}
+    .f3.bA{fill:var(--cold)} .f3.bB{fill:var(--amber)} .f3.bC{fill:var(--hot)}
+    .f3{stroke:var(--ink); stroke-width:.9; stroke-linejoin:round}</style>`;
+})();
+
+/* ================= persistence + verdicts ================= */
+const KEY = 'llmrig-stage1-frame-v1';
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e){ store = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} };
+const num = k => { const v = parseFloat(store[k]); return isFinite(v) ? v : null; };
+document.querySelectorAll('[data-k]').forEach(el => {
+  const k = el.dataset.k;
+  if(k in store){ if(el.type === 'checkbox') el.checked = !!store[k]; else el.value = store[k]; }
+  const h = () => { store[k] = el.type === 'checkbox' ? el.checked : el.value; save(); verdict(); };
+  el.addEventListener('input', h); el.addEventListener('change', h);
+});
+function verdict(){
+  const out = [];
+  const rails = ['m_r1','m_r2','m_r3','m_r4'].map(num);
+  if(rails.every(v => v !== null)){
+    const spread = Math.max(...rails) - Math.min(...rails);
+    out.push(`<span class="${spread <= 0.5 ? 'ok' : 'bad'}">Depth-rail spread ${spread.toFixed(2)} mm ${spread <= 0.5 ? '— good, they will pull square.' : '— over 0.5 mm, file the long ones.'}</span>`);
+  }
+  [['A','dA1','dA2'],['B','dB1','dB2']].forEach(([n,a,b]) => {
+    const x = num(a), y = num(b);
+    if(x !== null && y !== null){
+      const d = Math.abs(x - y);
+      out.push(`<span class="${d <= 2 ? 'ok' : 'bad'}">Face ${n} diagonal difference ${d.toFixed(1)} mm ${d <= 2 ? '— square.' : '— loosen and push it.'}</span>`);
+    }
+  });
+  [['X','ox',500],['Y','oy',500],['Z','oz',240]].forEach(([n,k,t]) => {
+    const v = num(k);
+    if(v !== null){
+      const e = Math.abs(v - t);
+      out.push(`<span class="${e <= 1.5 ? 'ok' : 'bad'}">Outside ${n} ${v} mm vs ${t} (${(v-t>=0?'+':'')}${(v-t).toFixed(1)} mm)</span>`);
+    }
+  });
+  const el = document.getElementById('verdict');
+  el.innerHTML = out.length ? out.join('<br>') : '<span class="small">Waiting for numbers.</span>';
+}
+verdict();
+
+function dump(){
+  const v = k => (store[k] === undefined || store[k] === '' ) ? '—' : store[k];
+  const L = [];
+  L.push('# LLM rig — frame + dry-fit measurements', '');
+  L.push('## Stage 1 · frame');
+  L.push(`- Depth rails R1–R4 (mm): ${v('m_r1')} / ${v('m_r2')} / ${v('m_r3')} / ${v('m_r4')}`);
+  L.push(`- Face A diagonals: ${v('dA1')} / ${v('dA2')}`);
+  L.push(`- Face B diagonals: ${v('dB1')} / ${v('dB2')}`);
+  L.push(`- Outside X / Y / Z (mm): ${v('ox')} / ${v('oy')} / ${v('oz')}  (targets 500 / 500 / 240)`);
+  L.push(`- Rock or twist: ${v('rock')}`);
+  L.push(`- Tray-notch corners marked: ${v('notch')} of 8`);
+  L.push(`- "European" T-nut in the V-slot: ${v('tnut')}`);
+  L.push('');
+  L.push('## Stage 2 · dry fit');
+  [['Rear I/O edge → rear frame face','d1'],['PCIe slot 1 height','d2'],['Riser slot height','d3'],
+   ['CPU socket centre (from rear, from floor)','d4'],['6000 16-pin plug position','d5'],
+   ['3090 thickness','d6'],['3090 power edge → access side','d7'],['Riser path length','d8'],
+   ['PSU fan centre (from rear, from floor)','d9'],['Divider position from front frame','d10'],
+   ['Slot ends clear for panel screws?','d11']].forEach(([n,k]) => L.push(`- ${n}: ${v(k)}`));
+  return L.join('\n');
+}
+const flash = m => { const f = document.getElementById('flash'); f.textContent = m; setTimeout(() => { f.textContent = ''; }, 6000); };
+document.getElementById('copyRec').addEventListener('click', async () => {
+  const t = dump();
+  try { await navigator.clipboard.writeText(t); flash('Copied. Paste it back when you start the panel drawings.'); }
+  catch(e){
+    const ta = document.createElement('textarea');
+    ta.value = t; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); flash('Copied to the clipboard.'); } catch(e2){ flash('Copy blocked — select the tables and copy manually.'); }
+    ta.remove();
+  }
+});
+document.getElementById('clearRec').addEventListener('click', () => {
+  store = {}; save();
+  document.querySelectorAll('[data-k]').forEach(el => { if(el.type === 'checkbox') el.checked = false; else el.value = ''; });
+  verdict(); flash('Cleared.');
+});
+
+/* ================= 3D ================= */
+(function(){
+  const canvas = document.getElementById('model');
+  if(typeof THREE === 'undefined'){
+    canvas.outerHTML = '<div class="fallback">The 3D model needs WebGL and the three.js script. The drawings below have every measurement.</div>';
+    return;
+  }
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true}); }
+  catch(e){ canvas.outerHTML = '<div class="fallback">WebGL isn\'t available here. The drawings below have every measurement.</div>'; return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1, 1, 6000);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 0.9));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.5); sun.position.set(600, 900, 700); scene.add(sun);
+  const lineMat = new THREE.LineBasicMaterial({color:new THREE.Color(css('--ink'))});
+
+  const V = (x,y,z) => new THREE.Vector3(x - 250, y - 250, z - 120);
+  const COL = {post:new THREE.Color(css('--post')), cut:new THREE.Color(css('--amber')), rail:new THREE.Color(css('--green')), brk:new THREE.Color(css('--brk'))};
+
+  function box(group, b, color, opacity){
+    opacity = opacity === undefined ? 1 : opacity;
+    const sx = b[1]-b[0], sy = b[3]-b[2], sz = b[5]-b[4];
+    const geo = new THREE.BoxGeometry(sx, sy, sz);
+    const mat = new THREE.MeshStandardMaterial({color, roughness:.6, metalness:.25, transparent:opacity < 1, opacity, depthWrite: opacity >= 1});
+    const m = new THREE.Mesh(geo, mat);
+    m.position.copy(V((b[0]+b[1])/2, (b[2]+b[3])/2, (b[4]+b[5])/2));
+    /* outline comes from a box inflated by 0.35 mm: lines exactly on a face z-fight
+       into a dashed pattern, lines just outside it stay solid on every driver */
+    const d = 0.35;
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(sx + d*2, sy + d*2, sz + d*2)), lineMat);
+    e.position.copy(m.position);
+    group.add(m); group.add(e);
+    return m;
+  }
+  const sign = v => Math.abs(v) < 1 ? 0 : (v > 0 ? 1 : -1);
+  const offOf = (b, mag) => {
+    const o = new THREE.Vector3((b[0]+b[1])/2 - 250, (b[2]+b[3])/2 - 250, (b[4]+b[5])/2 - 120);
+    return new THREE.Vector3(sign(o.x)*mag, sign(o.y)*mag, sign(o.z)*mag);
+  };
+
+  const bars = MEMBERS.map(mb => {
+    const g = new THREE.Group(); scene.add(g);
+    const m = box(g, mb.b, COL[mb.role]);
+    return {g, m, role:mb.role, o:offOf(mb.b, 90)};
+  });
+  const brkMeshes = [];
+  const brkGroups = CORNER_NAMES.map(c => {
+    const g = new THREE.Group(); scene.add(g);
+    bracketsAt(c.cx, c.cy, c.cz).forEach(br => br.legs.forEach(l => brkMeshes.push(box(g, l, COL.brk))));
+    const b = [c.cx, c.cx+20, c.cy, c.cy+20, c.cz, c.cz+20];
+    return {g, o:offOf(b, 65)};
+  });
+
+  /* labels as sprites */
+  function label(txt, b, mag){
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 96;
+    const c2 = cv.getContext('2d');
+    c2.font = '700 62px "Archivo Narrow", Arial'; c2.textAlign = 'center'; c2.textBaseline = 'middle';
+    c2.fillStyle = css('--ink'); c2.fillText(txt, 128, 48);
+    const tex = new THREE.CanvasTexture(cv); tex.minFilter = THREE.LinearFilter;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true, depthTest:false}));
+    sp.scale.set(90, 34, 1);
+    sp.position.copy(V((b[0]+b[1])/2, (b[2]+b[3])/2, (b[4]+b[5])/2).add(offOf(b, mag)));
+    sp.renderOrder = 5;
+    scene.add(sp);
+    return sp;
+  }
+  const labMag = r => r === 'post' ? 46 : 62;   // posts stand proud, rails need more air
+  const labels = MEMBERS.map(mb => label(mb.id, mb.b, labMag(mb.role)));
+
+  /* future panel planes */
+  const planes = new THREE.Group(); scene.add(planes); planes.visible = false;
+  const pmat = new THREE.MeshStandardMaterial({color:new THREE.Color(css('--alu')), transparent:true, opacity:.16, side:THREE.DoubleSide, depthWrite:false});
+  const planeMesh = (w, h, pos, axis) => {
+    const geo = new THREE.PlaneGeometry(w, h);
+    const m = new THREE.Mesh(geo, pmat);
+    m.position.copy(V(...pos));
+    if(axis === 'x') m.rotation.y = Math.PI/2;   // rear + front covers
+    if(axis === 'y') m.rotation.x = Math.PI/2;   // floor + top
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({color:new THREE.Color(css('--line')), transparent:true, opacity:.7}));
+    e.position.copy(m.position); e.rotation.copy(m.rotation);
+    planes.add(m); planes.add(e);
+    return {m, e};
+  };
+  const planeList = [
+    planeMesh(LZ, LY, [0,    LY/2, LZ/2], 'x'),   // rear cover  240 × 500
+    planeMesh(LZ, LY, [LX,   LY/2, LZ/2], 'x'),   // front cover 240 × 500
+    planeMesh(LX, LZ, [LX/2, 0,    LZ/2], 'y'),   // floor       500 × 240
+    planeMesh(LX, LZ, [LX/2, LY,   LZ/2], 'y'),   // top         500 × 240
+    planeMesh(LX, LY, [LX/2, LY/2, 0  ],  'z'),   // mb-wall back cover · 500 × 500
+    planeMesh(LX, LY, [LX/2, LY/2, LZ ],  'z')    // access panel       · 500 × 500
+  ];
+
+  /* camera + interaction */
+  const home = {th:0.72, ph:1.13, r:1180};
+  let th = home.th, ph = home.ph, rad = home.r;
+  function place(){
+    camera.position.set(rad*Math.sin(ph)*Math.sin(th), rad*Math.cos(ph), rad*Math.sin(ph)*Math.cos(th));
+    camera.lookAt(0, -20, 0);
+  }
+  let pending = false;
+  function draw(){ if(pending) return; pending = true; requestAnimationFrame(() => { pending = false; place(); renderer.render(scene, camera); }); }
+  function resize(){
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    renderer.setSize(w, h, false); camera.aspect = w/h;
+    camera.updateProjectionMatrix(); draw();
+  }
+  new ResizeObserver(resize).observe(canvas);
+  if(canvas.clientWidth < 500){ home.r = 1480; rad = home.r; }
+
+  const ptrs = new Map(); let pinch0 = 0, rad0 = rad;
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(ptrs.size === 2){ const [a,b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x-b.x, a.y-b.y); rad0 = rad; }
+  });
+  canvas.addEventListener('pointermove', e => {
+    if(!ptrs.has(e.pointerId)) return;
+    const p = ptrs.get(e.pointerId), dx = e.clientX - p.x, dy = e.clientY - p.y;
+    ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(ptrs.size === 1){ th -= dx*0.008; ph = Math.min(Math.max(ph - dy*0.008, 0.15), Math.PI - 0.15); draw(); }
+    else if(ptrs.size === 2){ const [a,b] = [...ptrs.values()]; const d = Math.hypot(a.x-b.x, a.y-b.y);
+      if(pinch0){ rad = Math.min(Math.max(rad0*pinch0/d, 520), 2400); draw(); } }
+  });
+  const up = e => { ptrs.delete(e.pointerId); pinch0 = 0; };
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('wheel', e => { e.preventDefault(); rad = Math.min(Math.max(rad*(1 + e.deltaY*0.001), 520), 2400); draw(); }, {passive:false});
+
+  /* controls */
+  const modes = [{t:'Frame: solid', op:1}, {t:'Frame: see-through', op:.2}, {t:'Frame: hidden', op:1, vis:false}];
+  let mi = 0;
+  const bF = document.getElementById('bFrame'), bB = document.getElementById('bBrk'),
+        bE = document.getElementById('bExplode'), bL = document.getElementById('bLabels'),
+        bP = document.getElementById('bPlanes');
+  function applyFrame(){
+    const m = modes[mi]; bF.textContent = m.t; bF.setAttribute('aria-pressed', mi ? 'true' : 'false');
+    bars.forEach(b => { b.g.visible = m.vis !== false; b.m.material.opacity = m.op; b.m.material.transparent = m.op < 1; b.m.material.depthWrite = m.op >= 1; b.m.material.needsUpdate = true; });
+    draw();
+  }
+  bF.addEventListener('click', () => { mi = (mi + 1) % modes.length; applyFrame(); });
+  bB.addEventListener('click', () => { const v = bB.getAttribute('aria-pressed') !== 'true'; bB.setAttribute('aria-pressed', v ? 'true' : 'false'); brkGroups.forEach(g => g.g.visible = v); draw(); });
+  bL.addEventListener('click', () => { const v = bL.getAttribute('aria-pressed') !== 'true'; bL.setAttribute('aria-pressed', v ? 'true' : 'false'); labels.forEach(l => l.visible = v); draw(); });
+  bP.addEventListener('click', () => { const v = bP.getAttribute('aria-pressed') !== 'true'; bP.setAttribute('aria-pressed', v ? 'true' : 'false'); planes.visible = v; draw(); });
+  let ex = 0, exTarget = 0;
+  function setExplode(t){
+    bars.forEach(b => b.g.position.copy(b.o.clone().multiplyScalar(t)));
+    brkGroups.forEach(g => g.g.position.copy(g.o.clone().multiplyScalar(t)));
+    draw();
+  }
+  bE.addEventListener('click', () => {
+    exTarget = exTarget ? 0 : 1; bE.setAttribute('aria-pressed', exTarget ? 'true' : 'false');
+    if(reduce){ ex = exTarget; setExplode(ex); return; }
+    const start = performance.now(), from = ex;
+    (function step(now){ const k = Math.min((now - start)/500, 1), e = 1 - Math.pow(1 - k, 3); ex = from + (exTarget - from)*e; setExplode(ex); if(k < 1) requestAnimationFrame(step); })(start);
+  });
+  document.getElementById('bReset').addEventListener('click', () => { th = home.th; ph = home.ph; rad = home.r; draw(); });
+
+  function recolor(){
+    lineMat.color.set(css('--ink'));
+    COL.post.set(css('--post')); COL.cut.set(css('--amber')); COL.rail.set(css('--green')); COL.brk.set(css('--brk'));
+    bars.forEach(b => b.m.material.color.set(COL[b.role]));
+    brkMeshes.forEach(m => m.material.color.set(COL.brk));
+    pmat.color.set(css('--alu'));
+    planeList.forEach(p => p.e.material.color.set(css('--line')));
+    labels.forEach(l => { scene.remove(l); l.material.map.dispose(); l.material.dispose(); });
+    labels.length = 0;
+    MEMBERS.forEach(mb => labels.push(label(mb.id, mb.b, labMag(mb.role))));
+    labels.forEach(l => { l.visible = bL.getAttribute('aria-pressed') === 'true'; });
+    draw();
+  }
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+  new MutationObserver(recolor).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+
+  applyFrame(); resize();
+})();
+</script>
+
+
+</body></html>

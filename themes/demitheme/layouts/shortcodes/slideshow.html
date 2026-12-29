@@ -1,0 +1,53 @@
+{{/*
+    Image slideshow for article page bundles.
+
+    Usage (one slide per line, optional caption after a | ):
+    {{< slideshow title="Frame prep" >}}
+    images/01-hand-saw.jpg | Hand saw and mitre box
+    images/02-cut-setup.jpg
+    {{< /slideshow >}}
+
+    Captions double as alt text; if no caption is given the filename slug is
+    humanized instead. Navigation buttons + counter come from assets/js/slideshow.js
+    and the styling from assets/css/slideshow.css, both loaded by head.html when
+    a page uses this shortcode. Clicking a slide opens the site-wide lightbox.
+*/}}
+{{ $title := .Get "title" }}
+{{ $slides := slice }}
+{{ range split (trim .Inner "\n\r\t ") "\n" }}
+  {{ $line := trim . " \r\t" }}
+  {{ if $line }}
+    {{ $parts := split $line "|" }}
+    {{ $src := trim (index $parts 0) " " }}
+    {{ $caption := "" }}
+    {{ if gt (len $parts) 1 }}
+      {{ $caption = trim (delimit (after 1 $parts) "|") " " }}
+    {{ end }}
+    {{ $alt := $caption }}
+    {{ if not $alt }}
+      {{ $stem := strings.TrimSuffix (path.Ext $src) (path.Base $src) }}
+      {{ $alt = $stem | replaceRE "^[0-9]+(?:\\.[0-9]+)?[a-z]?-?" "" | replaceRE "[-_]+" " " | strings.FirstUpper }}
+    {{ end }}
+    {{ $slides = $slides | append (dict "src" $src "caption" $caption "alt" $alt) }}
+  {{ end }}
+{{ end }}
+{{ if gt (len $slides) 0 }}
+<div class="slideshow" data-slideshow>
+  {{ with $title }}<p class="slideshow-title">{{ . }}</p>{{ end }}
+  <div class="slideshow-viewport" tabindex="0" role="group" aria-label="{{ $title | default "Slideshow" }}">
+    <div class="slideshow-track">
+      {{ range $i, $slide := $slides }}
+      <figure class="slideshow-slide">
+        <img src="{{ $slide.src }}" alt="{{ $slide.alt }}"{{ if eq $i 0 }} loading="eager"{{ else }} loading="lazy"{{ end }} decoding="async">
+        {{ with $slide.caption }}<figcaption class="slideshow-caption">{{ . }}</figcaption>{{ end }}
+      </figure>
+      {{ end }}
+    </div>
+  </div>
+  <div class="slideshow-controls">
+    <button class="slideshow-nav slideshow-prev" type="button" aria-label="Previous image">&lsaquo;</button>
+    <span class="slideshow-counter" aria-live="polite">1 / {{ len $slides }}</span>
+    <button class="slideshow-nav slideshow-next" type="button" aria-label="Next image">&rsaquo;</button>
+  </div>
+</div>
+{{ end }}
